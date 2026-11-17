@@ -28,11 +28,12 @@ def get_forecasts(
     Get forecast snapshots known at a specific replay timestamp.
     Returns calibrated probability, risk band, explanation and outcome tracking.
     """
-    db_forecasts = repo.get_predictions(run_id=run_id, as_of=as_of, county_fips=fips)
-    if db_forecasts:
-        return db_forecasts
+    if run_id:
+        db_forecasts = repo.get_predictions(run_id=run_id, as_of=as_of, county_fips=fips)
+        if db_forecasts:
+            return db_forecasts
 
-    # In Phase 1 foundation fallback, return verified fixtures
+    # In default/fixture mode or when no run_id is specified
     fixtures = [SYNTHETIC_PREDICTION_ISSUED, SYNTHETIC_PREDICTION_ONGOING]
     if fips:
         fixtures = [p for p in fixtures if p.county_fips == fips]

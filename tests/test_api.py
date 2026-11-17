@@ -54,3 +54,22 @@ def test_counties_endpoint():
     counties = response.json()
     assert len(counties) == 10
     assert any(c["fips"] == "48201" for c in counties)
+
+
+def test_evaluation_endpoints():
+    # 1. Metrics endpoint
+    resp_metrics = client.get("/api/v1/evaluation/metrics")
+    assert resp_metrics.status_code == 200
+    metrics = resp_metrics.json()
+    assert "candidate_calibrated_xgboost" in metrics
+    assert "future_test" in metrics["candidate_calibrated_xgboost"]
+    assert "brier_score" in metrics["candidate_calibrated_xgboost"]["future_test"]
+
+    # 2. Stress benchmark endpoint
+    resp_stress = client.get("/api/v1/evaluation/stress-benchmark")
+    assert resp_stress.status_code == 200
+    stress = resp_stress.json()
+    assert "historical_actual" in stress
+    assert "delayed_weather_120m" in stress
+    assert stress["delayed_weather_120m"]["mean_lead_time_hours"] < stress["historical_actual"]["mean_lead_time_hours"]
+

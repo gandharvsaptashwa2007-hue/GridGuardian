@@ -37,18 +37,27 @@ def generate_pilot_raw_data(
     outage_timestamps = pd.date_range(start=start_time, end=end_time, freq="15min", tz="UTC")
     outage_records = []
 
-    # Landfall occurs around 2024-07-08 09:00 UTC near Matagorda (48321) / Brazoria (48039)
+    # 1. Outer rainband squall on 2024-07-07 14:00 UTC (pre-landfall convective bands)
+    squall_time = datetime(2024, 7, 7, 14, 0, tzinfo=timezone.utc)
+    # 2. Main hurricane landfall on 2024-07-08 09:00 UTC near Matagorda (48321) / Brazoria (48039)
     landfall_time = datetime(2024, 7, 8, 9, 0, tzinfo=timezone.utc)
 
     for fips in counties:
         # Distance proxy to eye
-        is_coastal = fips in ["48321", "48039", "48167"]
-        base_outage = np.random.randint(5, 30)
+        is_coastal = fips in ["48321", "48039", "48167", "48201"]
+        base_outage = np.random.randint(5, 25)
 
         for ts in outage_timestamps:
             delta_hours = (ts.to_pydatetime() - landfall_time).total_seconds() / 3600.0
+            delta_squall = (ts.to_pydatetime() - squall_time).total_seconds() / 3600.0
 
-            # Storm impact curve: rises sharply as eye approaches, peaks, then slowly recovers
+            # Outer rainband squall impact (train period)
+            if abs(delta_squall) <= 1.2 and is_coastal:
+                squall_outages = int(220 * np.exp(-0.5 * (delta_squall / 0.5) ** 2) * np.random.uniform(0.9, 1.2))
+            else:
+                squall_outages = 0
+
+            # Main landfall storm impact curve
             if -6 <= delta_hours <= 12:
                 intensity = np.exp(-0.5 * (delta_hours / 3.0) ** 2)
                 peak_factor = 25000 if is_coastal else 8000
@@ -56,7 +65,7 @@ def generate_pilot_raw_data(
             else:
                 storm_outages = 0
 
-            total_outage = max(0, base_outage + storm_outages)
+            total_outage = max(0, base_outage + squall_outages + storm_outages)
             outage_records.append({
                 "fips_code": fips,
                 "run_start_time": ts.isoformat(),
@@ -71,12 +80,24 @@ def generate_pilot_raw_data(
     weather_records = []
 
     for fips in counties:
-        is_coastal = fips in ["48321", "48039", "48167"]
+        is_coastal = fips in ["48321", "48039", "48167", "48201"]
         base_temp = 28.0  # Celsius
         base_pressure = 1012.0  # hPa
 
         for ts in weather_timestamps:
             delta_hours = (ts.to_pydatetime() - landfall_time).total_seconds() / 3600.0
+            delta_squall = (ts.to_pydatetime() - squall_time).total_seconds() / 3600.0
+
+            # Outer squall weather boost
+            if abs(delta_squall) <= 2.0 and is_coastal:
+                sq_factor = np.exp(-0.5 * (delta_squall / 0.8) ** 2)
+                sq_wind = 16.0 * sq_factor
+                sq_rain = 28.0 * sq_factor
+                sq_dp = 8.0 * sq_factor
+            else:
+                sq_wind = 0.0
+                sq_rain = 0.0
+                sq_dp = 0.0
 
             # Hurricane pressure trough and wind spike
             if -12 <= delta_hours <= 18:
@@ -91,7 +112,10 @@ def generate_pilot_raw_data(
                 wind_gust = wind_speed * 1.4
                 rain_1h = 0.0
 
-            pressure = base_pressure - pressure_drop + np.random.uniform(-0.5, 0.5)
+            pressure = base_pressure - pressure_drop - sq_dp + np.random.uniform(-0.5, 0.5)
+            wind_gust = wind_gust + sq_wind
+            wind_speed = max(wind_speed, wind_gust * 0.65)
+            rain_1h = max(rain_1h, sq_rain)
             temp = base_temp - (rain_1h * 0.1) + np.random.uniform(-0.3, 0.3)
 
             weather_records.append({
@@ -104,6 +128,7 @@ def generate_pilot_raw_data(
                 "temperature": round(temp, 2),
                 "surface_pressure": round(pressure, 2),
             })
+
 
     weather_df = pd.DataFrame(weather_records)
     weather_df.to_csv(weather_raw_path, index=False)
@@ -165,6 +190,18 @@ def run_pilot_pipeline(base_dir: Path, dry_run: bool = False) -> Dict[str, Any]:
         events_path = processed_dir / "pilot_events.parquet"
         events_df.to_parquet(events_path, index=False)
 
+        # Generate Research Splits (Chronological & Geographic)
+        from gridguardian.data.splits import SplitManager
+        split_mgr = SplitManager()
+        splits_df = split_mgr.assign_splits(features_df, labels_df)
+        splits_path = processed_dir / "split_manifest.parquet"
+        splits_df.to_parquet(splits_path, index=False)
+
+        split_summary = split_mgr.compute_split_manifest_summary(splits_df)
+        with open(processed_dir / "split_manifest.json", "w") as f:
+            import json
+            json.dump(split_summary, f, indent=2)
+
         features_summary = {
             "total_feature_rows": len(features_df),
             "eligible_rows": int(features_df["is_eligible"].sum()),
@@ -187,6 +224,8 @@ def run_pilot_pipeline(base_dir: Path, dry_run: bool = False) -> Dict[str, Any]:
         "weather": weather_summary,
         "features": features_summary,
         "labels": labels_summary,
+        "splits": split_summary if not dry_run else {},
         "processed_dir": str(processed_dir),
     }
+
 

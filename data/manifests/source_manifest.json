@@ -1,0 +1,45 @@
+{
+  "project": "GridGuardian",
+  "version": "1.0",
+  "created_at": "2026-11-17T18:24:00Z",
+  "pilot_region": "Texas Gulf Coast (10 neighboring counties)",
+  "sources": [
+    {
+      "source_id": "eagle_i_historical",
+      "name": "EAGLE-I County-Level Historical Power Outage Time Series",
+      "publisher": "US Department of Energy / Oak Ridge National Laboratory",
+      "documentation_url": "https://eagle-i.doe.gov/",
+      "time_resolution": "15-minute scheduled intervals",
+      "coverage_years": "2014-2022 (plus event captures)",
+      "geographic_scope": "US County level (5-digit FIPS)",
+      "assumed_reporting_delay_minutes": 15,
+      "access_type": "Public Open Data",
+      "fields_used": ["fips_code", "run_start_time", "customers_out"]
+    },
+    {
+      "source_id": "noaa_ghcnh",
+      "name": "NOAA Global Historical Climatology Network - Hourly (GHCNh)",
+      "publisher": "NOAA National Centers for Environmental Information (NCEI)",
+      "documentation_url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-hourly",
+      "time_resolution": "Hourly",
+      "geographic_scope": "Land-based ASOS/AWOS meteorological stations",
+      "assumed_weather_delay_minutes": 60,
+      "access_type": "Open S3 / Public HTTPS",
+      "variables_used": [
+        {"name": "wind_speed", "unit": "m/s"},
+        {"name": "wind_gust", "unit": "m/s"},
+        {"name": "precipitation_1h", "unit": "mm"},
+        {"name": "temperature", "unit": "Celsius"},
+        {"name": "surface_pressure", "unit": "hPa"}
+      ]
+    },
+    {
+      "source_id": "us_census_tiger_adjacency",
+      "name": "US Census Bureau County Adjacency and TIGER/Line Boundaries",
+      "publisher": "US Census Bureau",
+      "documentation_url": "https://www.census.gov/geographies/reference-files/time-series/geo/county-adjacency.html",
+      "geographic_scope": "National shared county borders",
+      "access_type": "Public Domain"
+    }
+  ]
+}

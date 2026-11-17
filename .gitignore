@@ -63,6 +63,9 @@ data/partitions/
 *.feather
 *.tar.gz
 *.zip
+*.db
+*.sqlite
+
 
 # Trained models, artifacts, and large SHAP caches
 artifacts/models/*.ubj

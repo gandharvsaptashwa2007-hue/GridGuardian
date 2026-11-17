@@ -1,0 +1,26 @@
+{
+  "historical_actual": {
+    "scenario_name": "Normal Reporting Timelines",
+    "total_forecasts_issued": 640,
+    "event_recall": 1.0,
+    "mean_lead_time_hours": 2.7,
+    "false_alert_rate": 0.8457,
+    "false_alerts_per_100_county_days": 1631.76
+  },
+  "delayed_weather_120m": {
+    "scenario_name": "Degraded Telemetry (+120m Delay)",
+    "total_forecasts_issued": 640,
+    "event_recall": 0.9286,
+    "mean_lead_time_hours": 2.29,
+    "false_alert_rate": 0.8611,
+    "false_alerts_per_100_county_days": 1476.92
+  },
+  "missing_weather": {
+    "scenario_name": "Sensor Communication Blackout",
+    "total_forecasts_issued": 640,
+    "event_recall": 1.0,
+    "mean_lead_time_hours": 2.84,
+    "false_alert_rate": 0.8663,
+    "false_alerts_per_100_county_days": 2006.95
+  }
+}

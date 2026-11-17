@@ -7,6 +7,7 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException, Query, status
 
 from gridguardian.contracts.schemas import PredictionPayload, ExplanationPayload, CountyFIPS
+from gridguardian.storage.database import DatabaseRepository
 from tests.fixtures.synthetic_fixtures import (
     SYNTHETIC_PREDICTION_ISSUED,
     SYNTHETIC_PREDICTION_ONGOING,
@@ -14,6 +15,7 @@ from tests.fixtures.synthetic_fixtures import (
 )
 
 router = APIRouter(prefix="/api/v1", tags=["Forecasts & Explanations"])
+repo = DatabaseRepository()
 
 
 @router.get("/forecasts", response_model=List[PredictionPayload])
@@ -26,11 +28,16 @@ def get_forecasts(
     Get forecast snapshots known at a specific replay timestamp.
     Returns calibrated probability, risk band, explanation and outcome tracking.
     """
-    # In Phase 1 foundation, return verified fixtures demonstrating the schema
+    db_forecasts = repo.get_predictions(run_id=run_id, as_of=as_of, county_fips=fips)
+    if db_forecasts:
+        return db_forecasts
+
+    # In Phase 1 foundation fallback, return verified fixtures
     fixtures = [SYNTHETIC_PREDICTION_ISSUED, SYNTHETIC_PREDICTION_ONGOING]
     if fips:
         fixtures = [p for p in fixtures if p.county_fips == fips]
     return fixtures
+
 
 
 @router.get("/forecasts/{prediction_id}/explanation", response_model=ExplanationPayload)

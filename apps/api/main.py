@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from apps.api.config import settings
-from apps.api.routes import health, forecasts, counties
+from apps.api.routes import health, forecasts, counties, replays
 
 app = FastAPI(
     title=settings.app_name,
@@ -29,6 +29,8 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(forecasts.router)
 app.include_router(counties.router)
+app.include_router(replays.router)
+
 
 
 @app.get("/")

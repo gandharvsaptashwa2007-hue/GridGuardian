@@ -30,11 +30,13 @@ def get_readiness(response: Response) -> Dict[str, Any]:
     Does NOT pretend success when dependencies are missing.
     """
     # Check if real model artifact exists in artifacts_dir
-    model_path = settings.artifacts_dir / "models" / "xgb_calibrated_v1.0.0.json"
+    model_joblib = settings.artifacts_dir / "models" / "xgb_calibrated_v1.0.0.joblib"
+    model_json = settings.artifacts_dir / "models" / "xgb_calibrated_v1.0.0.json"
     data_path = settings.data_processed_dir / "pilot_features.parquet"
 
-    model_ready = model_path.exists()
+    model_ready = model_joblib.exists() or model_json.exists()
     data_ready = data_path.exists()
+
 
     # In development fixture mode, report readiness with an explicit fixture badge
     if settings.replay_fixture_mode:

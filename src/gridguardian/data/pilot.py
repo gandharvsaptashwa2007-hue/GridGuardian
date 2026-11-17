@@ -130,10 +130,63 @@ def run_pilot_pipeline(base_dir: Path, dry_run: bool = False) -> Dict[str, Any]:
     weather_adapter = NOAAWeatherAdapter(raw_dir, processed_dir, delay_minutes=60)
     weather_summary = weather_adapter.ingest(dry_run=dry_run)
 
+    features_summary = {}
+    labels_summary = {}
+
+    if not dry_run:
+        from gridguardian.features.builder import FeatureBuilder
+        from gridguardian.features.labels import LabelGenerator
+
+        # Load cleaned data
+        outages_df = pd.read_parquet(processed_dir / "outages_cleaned.parquet")
+        weather_df = pd.read_parquet(processed_dir / "weather_cleaned.parquet")
+
+        # Generate hourly issue times across storm window
+        # Leaving 6h history buffer at start and 3h horizon buffer at end
+        t_start = pd.to_datetime(outages_df["event_time"].min()) + timedelta(hours=6)
+        t_end = pd.to_datetime(outages_df["event_time"].max()) - timedelta(hours=3)
+        issue_times = pd.date_range(start=t_start, end=t_end, freq="1h", tz="UTC").to_pydatetime().tolist()
+
+        counties = list(PILOT_ADJACENCY_MAP.keys())
+
+        # Generate Features
+        builder = FeatureBuilder()
+        features_df = builder.build_features_dataframe(weather_df, outages_df, issue_times, counties)
+        features_path = processed_dir / "pilot_features.parquet"
+        features_df.to_parquet(features_path, index=False)
+
+        # Generate Labels & Events
+        generator = LabelGenerator(threshold=100)
+        labels_df = generator.generate_labels_dataframe(outages_df, issue_times, counties)
+        labels_path = processed_dir / "pilot_labels.parquet"
+        labels_df.to_parquet(labels_path, index=False)
+
+        events_df = generator.extract_event_table(outages_df)
+        events_path = processed_dir / "pilot_events.parquet"
+        events_df.to_parquet(events_path, index=False)
+
+        features_summary = {
+            "total_feature_rows": len(features_df),
+            "eligible_rows": int(features_df["is_eligible"].sum()),
+            "feature_columns": list(features_df.columns),
+            "path": str(features_path),
+        }
+        labels_summary = {
+            "total_label_rows": len(labels_df),
+            "positive_events_in_labels": int((labels_df["target"] == 1).sum()),
+            "negative_normal_rows": int((labels_df["target"] == 0).sum()),
+            "ineligible_or_null_rows": int(labels_df["target"].isna().sum()),
+            "independent_episodes_found": len(events_df),
+            "path": str(labels_path),
+        }
+
     return {
         "status": "success",
         "dry_run": dry_run,
         "outages": outage_summary,
         "weather": weather_summary,
+        "features": features_summary,
+        "labels": labels_summary,
         "processed_dir": str(processed_dir),
     }
+

@@ -1,0 +1,47 @@
+{
+  "schema_version": "v1.0",
+  "forecast_horizon_hours": 3,
+  "issue_cadence_hours": 1,
+  "feature_groups": {
+    "local_current_weather": {
+      "description": "Meteorological measurements at latest available observation time",
+      "features": [
+        {"name": "wind_speed", "unit": "m/s", "type": "float", "window_hours": 1},
+        {"name": "wind_gust", "unit": "m/s", "type": "float", "window_hours": 1},
+        {"name": "precipitation_1h", "unit": "mm", "type": "float", "window_hours": 1},
+        {"name": "temperature", "unit": "Celsius", "type": "float", "window_hours": 1},
+        {"name": "surface_pressure", "unit": "hPa", "type": "float", "window_hours": 1}
+      ]
+    },
+    "local_weather_history": {
+      "description": "Rolling temporal aggregations over backward-looking windows",
+      "features": [
+        {"name": "wind_speed_max_3h", "unit": "m/s", "type": "float", "window_hours": 3, "agg": "max"},
+        {"name": "wind_gust_max_3h", "unit": "m/s", "type": "float", "window_hours": 3, "agg": "max"},
+        {"name": "precipitation_sum_3h", "unit": "mm", "type": "float", "window_hours": 3, "agg": "sum"},
+        {"name": "pressure_trend_3h", "unit": "hPa", "type": "float", "window_hours": 3, "agg": "difference"}
+      ]
+    },
+    "local_outage_history": {
+      "description": "Historical sub-threshold outage activity in lookback window (for ablation studies)",
+      "features": [
+        {"name": "recent_outage_max_below_thresh", "unit": "count", "type": "int", "window_hours": 6, "agg": "max"}
+      ]
+    },
+    "neighborhood_weather": {
+      "description": "Spatial aggregations across geographically contiguous neighboring counties",
+      "features": [
+        {"name": "neighbor_wind_gust_max", "unit": "m/s", "type": "float", "window_hours": 3, "agg": "spatial_max"},
+        {"name": "neighbor_precip_sum_3h_mean", "unit": "mm", "type": "float", "window_hours": 3, "agg": "spatial_mean"},
+        {"name": "neighbor_pressure_trend_mean", "unit": "hPa", "type": "float", "window_hours": 3, "agg": "spatial_mean"}
+      ]
+    },
+    "data_freshness": {
+      "description": "Input observation age and sensor availability indicators",
+      "features": [
+        {"name": "max_weather_age_minutes", "unit": "minutes", "type": "float"},
+        {"name": "missing_weather_flag", "unit": "boolean", "type": "bool"}
+      ]
+    }
+  }
+}

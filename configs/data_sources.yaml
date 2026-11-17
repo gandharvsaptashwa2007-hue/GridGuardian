@@ -1,0 +1,63 @@
+# GridGuardian Data Sources & Pilot Configuration
+
+version: "1.0"
+
+# Target Definition (Stage B)
+forecast_target:
+  cadence_hours: 1
+  horizon_hours: 3
+  eligibility_lookback_hours: 6
+  outage_threshold_customers: 100
+  consecutive_observations_required: 2
+  observation_frequency_minutes: 15
+
+# Delay Assumptions (Stage C & G4: realistic data availability)
+delay_assumptions:
+  outage_reporting_delay_minutes: 15
+  noaa_weather_delay_minutes: 60
+  max_station_distance_km: 50.0
+
+# Pilot Geographic Study Area: Texas Gulf Coast Region (High severe weather incidence)
+pilot_study:
+  region_name: "Texas Gulf Coast (Houston Metro & Coastal Corridor)"
+  primary_fips:
+    - "48201" # Harris
+    - "48167" # Galveston
+    - "48039" # Brazoria
+    - "48157" # Fort Bend
+    - "48339" # Montgomery
+    - "48291" # Liberty
+    - "48071" # Chambers
+    - "48473" # Waller
+    - "48481" # Wharton
+    - "48321" # Matagorda
+
+# Official Primary Data Sources
+sources:
+  eagle_i:
+    name: "EAGLE-I County-Level Historical Power Outages"
+    publisher: "US Department of Energy / ORNL"
+    time_resolution: "15-minute intervals"
+    release_years: "2014-2022 (and recent event captures)"
+    fields:
+      - "fips_code"
+      - "run_start_time"
+      - "customers_out"
+    access_mode: "Public Open Data / Partitioned Parquet"
+  
+  noaa_ghcnh:
+    name: "NOAA Global Historical Climatology Network - Hourly (GHCNh)"
+    publisher: "National Centers for Environmental Information (NCEI)"
+    time_resolution: "Hourly"
+    primary_variables:
+      - "wind_speed"
+      - "wind_gust"
+      - "precipitation"
+      - "air_temperature"
+      - "sea_level_pressure"
+    access_mode: "NOAA NCEI Open S3 Archive / HTTP"
+
+  census_tiger:
+    name: "US Census Bureau TIGER/Line County Boundaries & Adjacency"
+    publisher: "US Census Bureau"
+    coverage: "National County Shapefiles / County Adjacency Table"

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gridguardian"
+version = "0.1.0"
+description = "Explainable and Calibrated Short-Term Power-Outage Risk Forecasting with Neighborhood Weather Context"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "GridGuardian Research Team" }
+]
+dependencies = [
+    "pydantic>=2.6.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.28.0",
+    "pyyaml>=6.0.1",
+    "python-dotenv>=1.0.1",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "pyarrow>=15.0.0",
+    "requests>=2.31.0",
+    "httpx>=0.27.0",
+    "scikit-learn>=1.4.0",
+]
+
+[project.optional-dependencies]
+ml = [
+    "xgboost>=2.0.0",
+    "shap>=0.45.0",
+    "scipy>=1.12.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "httpx>=0.27.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+

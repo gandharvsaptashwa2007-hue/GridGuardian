@@ -22,8 +22,8 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
     <div className="flex flex-col gap-6">
       {/* Top Research Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="glass-panel p-5 flex flex-col gap-1 border-sky-800/40">
-          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-sky-500/30">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
             Average Precision (PR-AUC)
           </div>
           <div className="text-3xl font-extrabold mono text-sky-400">
@@ -34,8 +34,8 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
           </div>
         </div>
 
-        <div className="glass-panel p-5 flex flex-col gap-1 border-emerald-800/40">
-          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-emerald-500/30">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
             Platt Brier Score (MSE)
           </div>
           <div className="text-3xl font-extrabold mono text-emerald-400">
@@ -46,8 +46,8 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
           </div>
         </div>
 
-        <div className="glass-panel p-5 flex flex-col gap-1 border-purple-800/40">
-          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-purple-500/30">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
             Expected Calibration Error
           </div>
           <div className="text-3xl font-extrabold mono text-purple-400">
@@ -58,8 +58,8 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
           </div>
         </div>
 
-        <div className="glass-panel p-5 flex flex-col gap-1 border-amber-800/40">
-          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-amber-500/30">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
             Advance Warning Lead Time
           </div>
           <div className="text-3xl font-extrabold mono text-amber-400">

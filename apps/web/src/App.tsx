@@ -159,18 +159,10 @@ export const App: React.FC = () => {
   const selectedForecast = forecasts[selectedFips] || null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col font-sans">
       <Navbar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        backendOnline={backendOnline}
-        activeScenarioName={
-          selectedScenario === 'delayed_weather_120m'
-            ? 'Degraded Telemetry (+120m Delay)'
-            : selectedScenario === 'missing_weather'
-            ? 'Sensor Station Blackout'
-            : 'Baseline Real-Time'
-        }
       />
 
       <main className="max-w-7xl mx-auto w-full p-6 flex flex-col gap-6 flex-1">

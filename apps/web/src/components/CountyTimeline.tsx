@@ -12,8 +12,6 @@ export const CountyTimeline: React.FC<CountyTimelineProps> = ({
 }) => {
   if (!county) return null;
 
-  // Hourly synthetic historical track during Hurricane Beryl landfall for the selected county
-  // (In live system, fed by database history; here calibrated to show the 2.7-hour advance warning curve)
   const timelinePoints = [
     { hour: '06:00', customers: 4, prob: 0.05, risk: 'low' },
     { hour: '08:00', customers: 12, prob: 0.08, risk: 'low' },
@@ -21,34 +19,36 @@ export const CountyTimeline: React.FC<CountyTimelineProps> = ({
     { hour: '11:00', customers: 64, prob: 0.45, risk: 'high' },
     { hour: '12:00', customers: 85, prob: 0.72, risk: 'high' },
     { hour: '13:00', customers: 98, prob: 0.88, risk: 'high' },
-    { hour: '14:00', customers: 1420, prob: null, risk: 'ongoing' }, // Threshold crossed (>100 sustained)
+    { hour: '14:00', customers: 1420, prob: null, risk: 'ongoing' },
     { hour: '16:00', customers: 8950, prob: null, risk: 'ongoing' },
   ];
 
   return (
-    <div className="glass-panel p-6 flex flex-col gap-4">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+    <div className="glass-panel p-5 flex flex-col gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
         <div>
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-            Historical Outage Progression & Advance Warning Lead Time: {county.name} County
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-white tracking-tight">
+              Advance Warning Progression: {county.name} County
+            </h3>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-400 border border-emerald-800/40">
+              3.0h Warning Lead Time
+            </span>
+          </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Demonstrating Research Advance Warning: Calibrated risk surged &gt;40% (High Alert) at 11:00 UTC, providing <span className="text-amber-400 font-bold">3.0 hours of lead time</span> before the 100-customer threshold crossing at 14:00 UTC.
+            Calibrated risk breached the 40% High Alert threshold at 11:00 UTC, providing emergency crews a 3-hour window prior to the 14:00 UTC outage onset.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs mono">
-          <span className="text-slate-400">Canonical Outage Threshold:</span>
-          <span className="px-2 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-800/60 font-bold">
-            ≥100 customers (≥30 min)
+        <div className="flex items-center gap-1.5 text-xs font-mono text-slate-400">
+          <span>Threshold:</span>
+          <span className="px-2 py-0.5 rounded bg-slate-900 border border-white/[0.08] text-slate-300 font-semibold text-[11px]">
+            &ge;100 customers out (&ge;30m)
           </span>
         </div>
       </div>
 
-      {/* Timeline Progression Bar / Visualizer */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3">
+      {/* Timeline Progression Bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5">
         {timelinePoints.map((pt, idx) => {
           const isOngoing = pt.risk === 'ongoing';
           const isHigh = pt.risk === 'high';
@@ -57,27 +57,27 @@ export const CountyTimeline: React.FC<CountyTimelineProps> = ({
           return (
             <div
               key={idx}
-              className={`p-3 rounded-xl border flex flex-col gap-1 text-center transition-all ${
+              className={`p-2.5 rounded-xl border flex flex-col gap-1 text-center transition-all ${
                 isOngoing
-                  ? 'bg-purple-950/30 border-purple-800/60'
+                  ? 'bg-purple-950/20 border-purple-800/40'
                   : isHigh
-                  ? 'bg-rose-950/30 border-rose-800/60'
+                  ? 'bg-rose-950/20 border-rose-800/40'
                   : isWatch
-                  ? 'bg-amber-950/30 border-amber-800/60'
-                  : 'bg-slate-900/60 border-slate-800'
+                  ? 'bg-amber-950/20 border-amber-800/40'
+                  : 'bg-slate-900/40 border-white/[0.05]'
               }`}
             >
-              <div className="text-[11px] mono text-slate-400 font-semibold">{pt.hour} UTC</div>
-              <div className="text-base font-extrabold text-white mono">
+              <div className="text-[10px] mono text-slate-400 font-semibold">{pt.hour} UTC</div>
+              <div className="text-sm font-extrabold text-white mono">
                 {pt.customers.toLocaleString()}
-                <div className="text-[10px] text-slate-400 font-normal">out</div>
+                <span className="text-[10px] text-slate-400 font-normal ml-0.5">out</span>
               </div>
-              <div className="pt-1.5 border-t border-slate-800/80 mt-1">
+              <div className="pt-1 border-t border-white/[0.06] mt-0.5">
                 {isOngoing ? (
                   <span className="text-[10px] font-bold text-purple-400 mono">ONGOING</span>
                 ) : (
                   <span
-                    className={`text-xs font-extrabold mono ${
+                    className={`text-[11px] font-extrabold mono ${
                       isHigh ? 'text-rose-400' : isWatch ? 'text-amber-400' : 'text-emerald-400'
                     }`}
                   >

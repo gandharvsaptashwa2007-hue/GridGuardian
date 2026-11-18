@@ -3,83 +3,101 @@ import React from 'react';
 interface NavbarProps {
   activeTab: 'operations' | 'research';
   onSelectTab: (tab: 'operations' | 'research') => void;
-  backendOnline: boolean;
-  activeScenarioName: string;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   onSelectTab,
-  backendOnline,
-  activeScenarioName,
 }) => {
   return (
-    <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-6 py-3.5">
-      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        {/* Logo & Title */}
+    <header className="border-b border-white/[0.08] bg-slate-950/90 backdrop-blur-md sticky top-0 z-50 px-6 py-3">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        {/* Brand Logo & Title */}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          {/* Custom Crafted Geometric Grid Shield Brandmark */}
+          <div className="relative flex-shrink-0">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="shieldGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#0ea5e9" />
+                  <stop offset="1" stopColor="#10b981" />
+                </linearGradient>
+                <linearGradient id="pulseGrad" x1="12" y1="10" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#38bdf8" />
+                  <stop offset="1" stopColor="#34d399" />
+                </linearGradient>
+              </defs>
+              {/* Outer Hexagon Shield */}
+              <polygon
+                points="20,2 36,11 36,29 20,38 4,29 4,11"
+                fill="#0b1324"
+                stroke="url(#shieldGrad)"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              {/* Internal Grid Network Links */}
+              <line x1="20" y1="8" x2="20" y2="32" stroke="#1e293b" strokeWidth="1.2" />
+              <line x1="8" y1="15" x2="32" y2="25" stroke="#1e293b" strokeWidth="1.2" />
+              <line x1="8" y1="25" x2="32" y2="15" stroke="#1e293b" strokeWidth="1.2" />
+              {/* High-voltage Surge Path */}
+              <path
+                d="M21 9L15 20H21L19 31L27 18H20.5L23 9H21Z"
+                fill="url(#pulseGrad)"
+              />
+              {/* Node Terminals */}
+              <circle cx="20" cy="8" r="1.8" fill="#38bdf8" />
+              <circle cx="32" cy="15" r="1.8" fill="#38bdf8" />
+              <circle cx="32" cy="25" r="1.8" fill="#10b981" />
+              <circle cx="20" cy="32" r="1.8" fill="#10b981" />
+              <circle cx="8" cy="25" r="1.8" fill="#38bdf8" />
+              <circle cx="8" cy="15" r="1.8" fill="#10b981" />
             </svg>
           </div>
+
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-extrabold text-base tracking-tight text-white">GridGuardian</h1>
-              <span className="mono text-[10px] px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800/80 font-bold">
-                v1.0.0-PROD
+              <span className="font-extrabold text-lg tracking-tight text-white font-sans">
+                GRID<span className="bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">GUARDIAN</span>
+              </span>
+              <span className="text-[10px] tracking-wider uppercase font-semibold text-slate-400 px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800">
+                Gulf Coast Corridor
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
-              Calibrated Short-Term Outage Risk Forecasting with Spatial Weather Context
+            <p className="text-[11px] text-slate-400 leading-tight">
+              Calibrated Short-Term Outage Forecasting with Spatial Weather Context
             </p>
           </div>
         </div>
 
-        {/* View Switcher Tabs */}
-        <div className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        {/* View Switcher Tabs (Clean, Sleek Pill Design) */}
+        <div className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-white/[0.08]">
           <button
             onClick={() => onSelectTab('operations')}
-            className={`btn-tab ${activeTab === 'operations' ? 'active' : ''}`}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'operations'
+                ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30 shadow-sm shadow-sky-500/10'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
           >
-            <span className="flex items-center gap-2">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
-              </svg>
-              Operations & Replay Map
-            </span>
+            Operations & Risk Map
           </button>
           <button
             onClick={() => onSelectTab('research')}
-            className={`btn-tab ${activeTab === 'research' ? 'active' : ''}`}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'research'
+                ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30 shadow-sm shadow-sky-500/10'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
           >
-            <span className="flex items-center gap-2">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-              Research & Evaluation Benchmarks
-            </span>
+            Research & Benchmarks
           </button>
         </div>
 
-        {/* Status Indicators */}
-        <div className="flex items-center gap-3 text-xs mono">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                backendOnline ? 'bg-emerald-500 shadow-sm shadow-emerald-500/50' : 'bg-rose-500'
-              }`}
-            />
-            <span className="text-slate-300">
-              {backendOnline ? 'FastAPI API Connected' : 'Offline Mode (Fixtures)'}
-            </span>
-          </div>
-          <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400">
-            <span>Scenario:</span>
-            <span className="text-sky-300 font-semibold">{activeScenarioName}</span>
-          </div>
+        {/* Right Info: Storm Event Badge (Replaces clunky API/scenario boxes) */}
+        <div className="hidden md:flex items-center gap-2 text-xs text-slate-300 font-mono">
+          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+          <span className="text-slate-400">Target Event:</span>
+          <span className="font-semibold text-slate-200">Hurricane Beryl (AL022024)</span>
         </div>
       </div>
     </header>

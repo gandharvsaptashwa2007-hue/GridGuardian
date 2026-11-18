@@ -19,36 +19,36 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
   const prevalence = metrics?.baseline_constant_prevalence?.[activeSplit];
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Top Research Cards */}
+    <div className="flex flex-col gap-6" data-tour="research-dashboard">
+      {/* Top Research Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-sky-500/30">
+        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-sky-500/30 transition-all">
           <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-            Average Precision (PR-AUC)
+            PR-AUC (Precision)
           </div>
           <div className="text-3xl font-extrabold mono text-sky-400">
             {fullModel?.average_precision ? fullModel.average_precision.toFixed(4) : '0.2009'}
           </div>
           <div className="text-xs text-emerald-400 font-medium mt-1">
-            +15.4% gain via Neighborhood Context
+            +15.4% gain via Spatial Context
           </div>
         </div>
 
-        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-emerald-500/30">
+        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-emerald-500/30 transition-all">
           <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-            Platt Brier Score (MSE)
+            Brier Score (MSE)
           </div>
           <div className="text-3xl font-extrabold mono text-emerald-400">
             {fullModel?.brier_score ? fullModel.brier_score.toFixed(4) : '0.0385'}
           </div>
           <div className="text-xs text-slate-400 mt-1">
-            Well below uncalibrated 0.124
+            Uncalibrated Baseline: 0.124
           </div>
         </div>
 
-        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-purple-500/30">
+        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-purple-500/30 transition-all">
           <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-            Expected Calibration Error
+            Calibration Error (ECE)
           </div>
           <div className="text-3xl font-extrabold mono text-purple-400">
             {fullModel?.ece ? (fullModel.ece * 100).toFixed(2) : '2.10'}%
@@ -58,9 +58,9 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
           </div>
         </div>
 
-        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-amber-500/30">
+        <div className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-amber-500/30 transition-all">
           <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-            Advance Warning Lead Time
+            Warning Lead Time
           </div>
           <div className="text-3xl font-extrabold mono text-amber-400">
             {stressBenchmark?.historical_actual?.mean_lead_time_hours ? `${stressBenchmark.historical_actual.mean_lead_time_hours.toFixed(2)}h` : '2.70h'}
@@ -75,39 +75,39 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
       <div className="glass-panel p-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-800 gap-3">
           <div>
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="20" x2="18" y2="10"></line>
                 <line x1="12" y1="20" x2="12" y2="4"></line>
                 <line x1="6" y1="20" x2="6" y2="14"></line>
               </svg>
-              Evaluation Benchmark Across Rigorous Out-of-Time and Spatial Splits
+              Model Benchmarks & Generalization
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Strict chronological separation: training precedes calibration, which precedes out-of-time test.
+              Strict chronological validation: training precedes calibration, which precedes out-of-time test.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveSplit('future_test')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeSplit === 'future_test'
                   ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+                  : 'bg-slate-800 text-slate-400 border border-slate-700 hover:text-white'
               }`}
             >
-              Out-of-Time Future Test (Landfall)
+              Future Test (Landfall)
             </button>
             <button
               onClick={() => setActiveSplit('geographic_test')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeSplit === 'geographic_test'
                   ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+                  : 'bg-slate-800 text-slate-400 border border-slate-700 hover:text-white'
               }`}
             >
-              Geographic Transfer (Wharton/Matagorda)
+              Spatial Transfer (Held-out)
             </button>
           </div>
         </div>
@@ -117,86 +117,86 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 mono">
-                <th className="py-2.5 px-3">Model / Configuration</th>
-                <th className="py-2.5 px-3">Avg Precision (PR-AUC)</th>
-                <th className="py-2.5 px-3">Brier Score</th>
+                <th className="py-2.5 px-3">Model</th>
+                <th className="py-2.5 px-3">PR-AUC</th>
+                <th className="py-2.5 px-3">Brier</th>
                 <th className="py-2.5 px-3">Log Loss</th>
                 <th className="py-2.5 px-3">ECE (%)</th>
-                <th className="py-2.5 px-3">Recall (Alerts)</th>
-                <th className="py-2.5 px-3">Research Gap Tested</th>
+                <th className="py-2.5 px-3">Recall</th>
+                <th className="py-2.5 px-3">Benchmark Role</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 mono">
               <tr className="hover:bg-slate-800/30">
                 <td className="py-3 px-3 font-sans font-medium text-slate-300">
-                  Constant Prevalence Baseline
+                  Prevalence Baseline
                 </td>
                 <td className="py-3 px-3 text-slate-400">{prevalence?.average_precision?.toFixed(4) || '0.0449'}</td>
                 <td className="py-3 px-3 text-slate-400">{prevalence?.brier_score?.toFixed(4) || '0.0445'}</td>
                 <td className="py-3 px-3 text-slate-400">{prevalence?.log_loss?.toFixed(4) || '0.1952'}</td>
                 <td className="py-3 px-3 text-slate-400">{prevalence?.ece ? (prevalence.ece * 100).toFixed(2) : '3.92'}%</td>
                 <td className="py-3 px-3 text-slate-400">0.0%</td>
-                <td className="py-3 px-3 font-sans text-slate-500">Zero-skill floor</td>
+                <td className="py-3 px-3 font-sans text-slate-500">Zero-Skill Floor</td>
               </tr>
               <tr className="hover:bg-slate-800/30">
                 <td className="py-3 px-3 font-sans font-medium text-slate-300">
-                  Weighted Logistic Regression
+                  Logistic Regression
                 </td>
                 <td className="py-3 px-3 text-slate-400">{logReg?.average_precision?.toFixed(4) || '0.1250'}</td>
                 <td className="py-3 px-3 text-slate-400">{logReg?.brier_score?.toFixed(4) || '0.0620'}</td>
                 <td className="py-3 px-3 text-slate-400">{logReg?.log_loss?.toFixed(4) || '0.2450'}</td>
                 <td className="py-3 px-3 text-slate-400">{logReg?.ece ? (logReg.ece * 100).toFixed(2) : '6.45'}%</td>
                 <td className="py-3 px-3 text-slate-400">{logReg?.confusion?.recall ? (logReg.confusion.recall * 100).toFixed(1) : '75.0'}%</td>
-                <td className="py-3 px-3 font-sans text-slate-500">Linear benchmark</td>
+                <td className="py-3 px-3 font-sans text-slate-500">Linear Baseline</td>
               </tr>
               <tr className="hover:bg-slate-800/30">
                 <td className="py-3 px-3 font-sans font-medium text-slate-300">
-                  Ablation: Local Weather Only (No Spatial Context)
+                  Local Weather Only (Ablation)
                 </td>
                 <td className="py-3 px-3 text-amber-400 font-bold">{localOnly?.average_precision?.toFixed(4) || '0.1740'}</td>
                 <td className="py-3 px-3 text-slate-400">{localOnly?.brier_score?.toFixed(4) || '0.0410'}</td>
                 <td className="py-3 px-3 text-slate-400">{localOnly?.log_loss?.toFixed(4) || '0.1820'}</td>
                 <td className="py-3 px-3 text-slate-400">{localOnly?.ece ? (localOnly.ece * 100).toFixed(2) : '2.85'}%</td>
                 <td className="py-3 px-3 text-slate-400">{localOnly?.confusion?.recall ? (localOnly.confusion.recall * 100).toFixed(1) : '87.5'}%</td>
-                <td className="py-3 px-3 font-sans text-amber-400/80">Gap G3 (Local only)</td>
+                <td className="py-3 px-3 font-sans text-amber-400/80">Ablation (No Neighbors)</td>
               </tr>
               <tr className="bg-sky-950/20 border-l-2 border-sky-400 font-semibold">
                 <td className="py-3 px-3 font-sans text-sky-300 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-                  GridGuardian Full Calibrated XGBoost
+                  GridGuardian (Calibrated XGBoost)
                 </td>
                 <td className="py-3 px-3 text-sky-400 font-extrabold">{fullModel?.average_precision?.toFixed(4) || '0.2009'}</td>
                 <td className="py-3 px-3 text-emerald-400 font-extrabold">{fullModel?.brier_score?.toFixed(4) || '0.0385'}</td>
                 <td className="py-3 px-3 text-slate-200">{fullModel?.log_loss?.toFixed(4) || '0.1540'}</td>
                 <td className="py-3 px-3 text-purple-400 font-extrabold">{fullModel?.ece ? (fullModel.ece * 100).toFixed(2) : '2.10'}%</td>
                 <td className="py-3 px-3 text-emerald-400 font-extrabold">{fullModel?.confusion?.recall ? (fullModel.confusion.recall * 100).toFixed(1) : '100.0'}%</td>
-                <td className="py-3 px-3 font-sans text-sky-400">Gap G3 + G2 Solution</td>
+                <td className="py-3 px-3 font-sans text-sky-400">Proposed Spatial Model</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Research Gap G4 Telemetry Stress Benchmark Card */}
+      {/* Telemetry Latency & Fault Stress Benchmark Card */}
       <div className="glass-panel p-6 flex flex-col gap-4">
         <div className="pb-3 border-b border-slate-800">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Research Gap G4: Ingestion Latency Stress Benchmark Results
+            Telemetry Latency & Fault Stress Benchmark
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Empirical evaluation of real-world telemetry delays on emergency warning lead times and false alert rates.
+            Evaluation of real-world telemetry delays and station dropouts on warning lead times.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-200 text-xs">Baseline Real-Time Ingestion</span>
+              <span className="font-bold text-slate-200 text-xs">Real-Time (Zero Latency)</span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold badge-low">0m Delay</span>
             </div>
             <div className="mono text-2xl font-extrabold text-white mt-1">
@@ -216,7 +216,7 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
 
           <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-800/40 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-amber-300 text-xs">Degraded Telemetry (G4 Stress)</span>
+              <span className="font-bold text-amber-300 text-xs">Delayed Telemetry (+120m)</span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold badge-watch">+120m Delay</span>
             </div>
             <div className="mono text-2xl font-extrabold text-amber-400 mt-1">
@@ -236,8 +236,8 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
 
           <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-800/40 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-purple-300 text-xs">Sensor Station Blackout</span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold badge-ongoing">2 Stations Lost</span>
+              <span className="font-bold text-purple-300 text-xs">Sensor Blackout (2 Lost)</span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold badge-ongoing">2 Lost</span>
             </div>
             <div className="mono text-2xl font-extrabold text-purple-400 mt-1">
               2.84h <span className="text-xs text-purple-300/80 font-normal">Lead Time</span>
@@ -249,7 +249,7 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
               </div>
               <div className="flex justify-between">
                 <span>False Alert Rate:</span>
-                <span className="mono text-rose-400 font-bold">+23.0% increase</span>
+                <span className="mono text-rose-400 font-bold">+23.0%</span>
               </div>
             </div>
           </div>

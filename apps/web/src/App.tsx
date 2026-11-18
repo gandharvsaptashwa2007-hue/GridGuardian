@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   CountyMetadata,
   PredictionPayload,
@@ -22,6 +22,7 @@ import { ExplainabilityPanel } from './components/ExplainabilityPanel';
 import { ReplayControls } from './components/ReplayControls';
 import { ResearchDashboard } from './components/ResearchDashboard';
 import { CountyTimeline } from './components/CountyTimeline';
+import { OnboardingTour, TourStep } from './components/OnboardingTour';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'operations' | 'research'>('operations');
@@ -33,8 +34,64 @@ export const App: React.FC = () => {
   const [backendOnline, setBackendOnline] = useState<boolean>(true);
   const [metrics, setMetrics] = useState<EvaluationMetrics | null>(null);
   const [stressBenchmark, setStressBenchmark] = useState<StressBenchmarkReport | null>(null);
+  const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
 
   const activeRunId = `beryl_replay_${selectedScenario}`;
+
+  // Onboarding Guided Tour Steps
+  const tourSteps: TourStep[] = useMemo(
+    () => [
+      {
+        targetSelector: '[data-tour="nav-tabs"]',
+        title: 'Operations & Research Views',
+        description:
+          'Switch seamlessly between real-time emergency Operations and rigorous ML Research & Calibration benchmarks.',
+        placement: 'bottom',
+        actionBefore: () => setActiveTab('operations'),
+      },
+      {
+        targetSelector: '[data-tour="replay-controls"]',
+        title: 'Priority-Queue Simulation Replay',
+        description:
+          'Step hour-by-hour through Hurricane Beryl using a discrete-event priority queue, or inject +120m telemetry delays to test resilience.',
+        placement: 'bottom',
+        actionBefore: () => setActiveTab('operations'),
+      },
+      {
+        targetSelector: '[data-tour="risk-map"]',
+        title: 'Interactive Spatial Risk Map',
+        description:
+          'Visualizes the 10-county Texas corridor. Polygons display calibrated failure probabilities. Click any county to inspect local conditions.',
+        placement: 'right',
+        actionBefore: () => setActiveTab('operations'),
+      },
+      {
+        targetSelector: '[data-tour="explainability-panel"]',
+        title: 'TreeSHAP Attribution Waterfall',
+        description:
+          'Game-theoretic transparency: see exactly which physical factors (wind gusts, rainfall, neighbor grid stress) drove the forecast.',
+        placement: 'left',
+        actionBefore: () => setActiveTab('operations'),
+      },
+      {
+        targetSelector: '[data-tour="timeline-panel"]',
+        title: 'Early Warning Lead Time',
+        description:
+          'Tracks how the 40% alert threshold is breached 3 hours before actual outage onset, providing time to stage repair crews.',
+        placement: 'top',
+        actionBefore: () => setActiveTab('operations'),
+      },
+      {
+        targetSelector: '[data-tour="research-dashboard"]',
+        title: 'Model Benchmarks & Generalization',
+        description:
+          'Inspect empirical validation tables, PR-AUC gains, Isotonic calibration curves, and fault tolerance stress test results.',
+        placement: 'bottom',
+        actionBefore: () => setActiveTab('research'),
+      },
+    ],
+    []
+  );
 
   // Initial Data Ingestion
   useEffect(() => {
@@ -163,6 +220,10 @@ export const App: React.FC = () => {
       <Navbar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        onStartTour={() => {
+          setActiveTab('operations');
+          setIsTourOpen(true);
+        }}
       />
 
       <main className="max-w-7xl mx-auto w-full p-6 flex flex-col gap-6 flex-1">
@@ -211,6 +272,13 @@ export const App: React.FC = () => {
           />
         )}
       </main>
+
+      {/* Interactive Onboarding Tour Modal */}
+      <OnboardingTour
+        isOpen={isTourOpen}
+        onClose={() => setIsTourOpen(false)}
+        steps={tourSteps}
+      />
 
       <footer className="border-t border-slate-800/80 py-4 px-6 text-center text-xs text-slate-500 mono">
         GridGuardian v1.0.0 — Hurricane Beryl (AL022024) Gulf Coast Pilot — ERCOT & NOAA GHCNh Integrated Telemetry

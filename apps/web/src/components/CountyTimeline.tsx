@@ -24,12 +24,12 @@ export const CountyTimeline: React.FC<CountyTimelineProps> = ({
   ];
 
   return (
-    <div className="glass-panel p-5 flex flex-col gap-3">
+    <div className="glass-panel p-5 flex flex-col gap-3" data-tour="timeline-panel">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-bold text-white tracking-tight">
-              Advance Warning Progression: {county.name} County
+              Lead Time Timeline: {county.name} County
             </h3>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-400 border border-emerald-800/40">
               3.0h Warning Lead Time

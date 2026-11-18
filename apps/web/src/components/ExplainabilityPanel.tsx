@@ -56,7 +56,7 @@ export const ExplainabilityPanel: React.FC<ExplainabilityPanelProps> = ({
   );
 
   return (
-    <div className="glass-panel p-5 flex flex-col gap-4">
+    <div className="glass-panel p-5 flex flex-col gap-4" data-tour="explainability-panel">
       {/* Header */}
       <div className="flex items-start justify-between border-b border-white/[0.08] pb-3">
         <div>

@@ -28,14 +28,14 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
       : 80;
 
   return (
-    <div className="glass-panel px-5 py-3.5 flex flex-col gap-2.5">
+    <div className="glass-panel px-5 py-3.5 flex flex-col gap-2.5" data-tour="replay-controls">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Simulation Clock & Landfall Milestone */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-xs uppercase tracking-wider font-semibold text-slate-400">
-              Simulation Replay:
+              Simulation:
             </span>
           </div>
           <div className="text-base font-extrabold mono text-white bg-slate-900/80 px-3 py-1 rounded-lg border border-white/[0.08]">
@@ -54,7 +54,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
           <button
             onClick={onReset}
             className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/[0.08] transition-colors"
-            title="Reset Simulation to Initial State"
+            title="Reset Simulation"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
@@ -78,12 +78,12 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
               onClick={onStep}
               disabled={isCompleted}
               className="btn-primary text-xs py-1.5 px-3 flex items-center gap-1.5"
-              title="Advance Replay Clock by 1 Hour"
+              title="Advance Replay by 1 Hour"
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
-              Step (+1 Hour)
+              Step +1h
             </button>
           )}
 
@@ -91,7 +91,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
             onClick={onRunAll}
             disabled={isRunning || isCompleted}
             className="hidden sm:flex px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/[0.08] text-xs font-medium items-center gap-1.5 transition-colors"
-            title="Fast Forward to Landfall Completion"
+            title="Fast Forward Simulation"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <polygon points="13 19 22 12 13 5 13 19"></polygon>
@@ -101,7 +101,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
           </button>
         </div>
 
-        {/* Right: Compact Stress Scenario Selector (Gap G4) */}
+        {/* Right: Stress Scenario Selector */}
         <div className="flex items-center gap-2">
           <span className="text-[11px] text-slate-400 font-medium">Telemetry:</span>
           <select
@@ -110,8 +110,8 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
             className="bg-slate-900 border border-white/[0.1] text-slate-200 text-xs rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:border-sky-500 cursor-pointer"
           >
             <option value="historical_actual">Real-Time (Zero Latency)</option>
-            <option value="delayed_weather_120m">+120m Telemetry Delay (G4 Stress)</option>
-            <option value="missing_weather">Sensor Station Blackout</option>
+            <option value="delayed_weather_120m">Delayed Telemetry (+120m)</option>
+            <option value="missing_weather">Sensor Blackout (2 Lost)</option>
           </select>
         </div>
       </div>

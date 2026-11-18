@@ -3,11 +3,13 @@ import React from 'react';
 interface NavbarProps {
   activeTab: 'operations' | 'research';
   onSelectTab: (tab: 'operations' | 'research') => void;
+  onStartTour: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   onSelectTab,
+  onStartTour,
 }) => {
   return (
     <header className="border-b border-white/[0.08] bg-slate-950/90 backdrop-blur-md sticky top-0 z-50 px-6 py-3">
@@ -70,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* View Switcher Tabs (Clean, Sleek Pill Design) */}
-        <div className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-white/[0.08]">
+        <div className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-white/[0.08]" data-tour="nav-tabs">
           <button
             onClick={() => onSelectTab('operations')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -79,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Operations & Risk Map
+            Operations Map
           </button>
           <button
             onClick={() => onSelectTab('research')}
@@ -89,33 +91,43 @@ export const Navbar: React.FC<NavbarProps> = ({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Research & Benchmarks
+            Benchmarks
           </button>
         </div>
 
-        {/* Right Info: Video, Deck & Storm Event Badge */}
-        <div className="hidden md:flex items-center gap-3 text-xs">
+        {/* Right Info: Guided Tour, Video, Deck & Storm Event Badge */}
+        <div className="flex items-center gap-2.5 text-xs">
+          {/* Guided Tour Trigger Button */}
+          <button
+            onClick={onStartTour}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500/15 to-emerald-500/15 hover:from-sky-500/25 hover:to-emerald-500/25 text-sky-300 border border-sky-500/35 font-semibold transition-all shadow-sm"
+            title="Start Interactive Walkthrough Tour"
+          >
+            <span className="text-amber-400">✦</span>
+            <span>Guided Tour</span>
+          </button>
+
           <a
             href="/video.html"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 font-semibold transition-all shadow-sm"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/[0.08] font-semibold transition-all"
           >
             <span>▶</span>
-            <span>Launch Video</span>
+            <span>Video</span>
           </a>
           <a
             href="/pitch.html"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/[0.08] font-semibold transition-all"
+            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/[0.08] font-semibold transition-all"
           >
             <span>📊</span>
             <span>Pitch Deck</span>
           </a>
-          <div className="flex items-center gap-2 text-slate-300 font-mono pl-2 border-l border-white/[0.08]">
+          <div className="hidden lg:flex items-center gap-2 text-slate-300 font-mono pl-2 border-l border-white/[0.08]">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="text-slate-400">Target:</span>
+            <span className="text-slate-400">Event:</span>
             <span className="font-semibold text-slate-200">Hurricane Beryl</span>
           </div>
         </div>

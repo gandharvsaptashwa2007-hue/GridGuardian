@@ -4,12 +4,16 @@ interface NavbarProps {
   activeTab: 'operations' | 'research';
   onSelectTab: (tab: 'operations' | 'research') => void;
   onStartTour: () => void;
+  dataSourceMode: 'beryl_replay' | 'live_noaa';
+  onToggleMode: (mode: 'beryl_replay' | 'live_noaa') => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   onSelectTab,
   onStartTour,
+  dataSourceMode,
+  onToggleMode,
 }) => {
   return (
     <header className="border-b border-white/[0.08] bg-slate-950/90 backdrop-blur-md sticky top-0 z-50 px-6 py-3">
@@ -95,8 +99,24 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
 
-        {/* Right Info: Guided Tour, Video, Deck & Storm Event Badge */}
+        {/* Right Info: Mode Switcher, Guided Tour, Video, Deck */}
         <div className="flex items-center gap-2.5 text-xs">
+          {/* Single-Click Mode Switcher Button */}
+          <button
+            onClick={() => onToggleMode(dataSourceMode === 'beryl_replay' ? 'live_noaa' : 'beryl_replay')}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all shadow-sm ${
+              dataSourceMode === 'live_noaa'
+                ? 'bg-rose-950/80 text-rose-300 border-rose-600/70 shadow-[0_0_15px_rgba(244,63,94,0.3)] animate-pulse'
+                : 'bg-slate-900 hover:bg-slate-800 text-sky-300 border-sky-500/30'
+            }`}
+            title="Toggle between Hurricane Beryl Historical Disaster Replay and Live Real-Time NOAA Telemetry"
+          >
+            <span className={`w-2 h-2 rounded-full ${dataSourceMode === 'live_noaa' ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-pulse'}`} />
+            <span>
+              {dataSourceMode === 'live_noaa' ? '📡 LIVE NOAA (Real-Time)' : '🌀 Hurricane Beryl Replay'}
+            </span>
+          </button>
+
           {/* Guided Tour Trigger Button */}
           <button
             onClick={onStartTour}
@@ -104,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             title="Start Interactive Walkthrough Tour"
           >
             <span className="text-amber-400">✦</span>
-            <span>Guided Tour</span>
+            <span>Tour</span>
           </button>
 
           <a
@@ -123,13 +143,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/[0.08] font-semibold transition-all"
           >
             <span>📊</span>
-            <span>Pitch Deck</span>
+            <span>Deck</span>
           </a>
-          <div className="hidden lg:flex items-center gap-2 text-slate-300 font-mono pl-2 border-l border-white/[0.08]">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="text-slate-400">Event:</span>
-            <span className="font-semibold text-slate-200">Hurricane Beryl</span>
-          </div>
         </div>
       </div>
     </header>

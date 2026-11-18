@@ -28,6 +28,13 @@ def get_forecasts(
     Get forecast snapshots known at a specific replay timestamp.
     Returns calibrated probability, risk band, explanation and outcome tracking.
     """
+    if run_id == "live_noaa_feed":
+        from gridguardian.data.live_noaa_service import fetch_live_noaa_predictions
+        live_preds = fetch_live_noaa_predictions()
+        if fips:
+            live_preds = [p for p in live_preds if p["county_fips"] == fips]
+        return live_preds
+
     if run_id:
         db_forecasts = repo.get_predictions(run_id=run_id, as_of=as_of, county_fips=fips)
         if db_forecasts:

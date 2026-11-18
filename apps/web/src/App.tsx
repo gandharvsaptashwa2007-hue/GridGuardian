@@ -35,8 +35,9 @@ export const App: React.FC = () => {
   const [metrics, setMetrics] = useState<EvaluationMetrics | null>(null);
   const [stressBenchmark, setStressBenchmark] = useState<StressBenchmarkReport | null>(null);
   const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
+  const [dataSourceMode, setDataSourceMode] = useState<'beryl_replay' | 'live_noaa'>('beryl_replay');
 
-  const activeRunId = `beryl_replay_${selectedScenario}`;
+  const activeRunId = dataSourceMode === 'live_noaa' ? 'live_noaa_feed' : `beryl_replay_${selectedScenario}`;
 
   // Onboarding Guided Tour Steps
   const tourSteps: TourStep[] = useMemo(
@@ -236,6 +237,10 @@ export const App: React.FC = () => {
         onStartTour={() => {
           setActiveTab('operations');
           setIsTourOpen(true);
+        }}
+        dataSourceMode={dataSourceMode}
+        onToggleMode={(newMode) => {
+          setDataSourceMode(newMode);
         }}
       />
 

@@ -287,6 +287,8 @@ export const App: React.FC = () => {
           <ResearchDashboard
             metrics={metrics}
             stressBenchmark={stressBenchmark}
+            dataSourceMode={dataSourceMode}
+            onToggleMode={setDataSourceMode}
           />
         )}
       </main>

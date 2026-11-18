@@ -129,11 +129,11 @@ export const App: React.FC = () => {
   }, []);
 
   // Fetch forecast snapshots for the current replay state
-  const loadForecasts = useCallback(async () => {
+  const loadForecastsForTime = useCallback(async (targetTime?: string) => {
     try {
       const preds = await fetchForecasts(
         activeRunId,
-        replayState?.current_replay_time
+        targetTime || replayState?.current_replay_time
       );
       const dict: Record<string, PredictionPayload> = {};
       preds.forEach((p) => {
@@ -146,46 +146,76 @@ export const App: React.FC = () => {
   }, [activeRunId, replayState?.current_replay_time]);
 
   useEffect(() => {
-    loadForecasts();
-  }, [loadForecasts]);
+    loadForecastsForTime();
+  }, [loadForecastsForTime]);
+
+  // Continuous Fast-Forward playback ref
+  const playbackIntervalRef = React.useRef<any>(null);
 
   // Replay Actions
   const handleStep = async () => {
     const updated = await controlReplay(activeRunId, 'step');
     if (updated) {
       setReplayState(updated);
-      loadForecasts();
+      loadForecastsForTime(updated.current_replay_time);
     } else {
-      // In synthetic mode, advance local replay state
+      // In synthetic mode, advance local replay state and immediately update forecasts
       setReplayState((prev) => {
         if (!prev) return null;
         const cur = new Date(prev.current_replay_time);
         cur.setHours(cur.getHours() + 1);
+        const nextTimeIso = cur.toISOString();
+        loadForecastsForTime(nextTimeIso);
         return {
           ...prev,
           current_step: prev.current_step + 1,
-          current_replay_time: cur.toISOString(),
+          current_replay_time: nextTimeIso,
         };
       });
     }
   };
 
-  const handleRunAll = async () => {
-    const updated = await controlReplay(activeRunId, 'run_all');
-    if (updated) {
-      setReplayState(updated);
-      loadForecasts();
-    }
+  const handleRunAll = () => {
+    if (playbackIntervalRef.current) return;
+    setReplayState((prev) => prev ? { ...prev, clock_state: 'running' } : null);
+    playbackIntervalRef.current = setInterval(() => {
+      setReplayState((prev) => {
+        if (!prev) return null;
+        if (prev.current_step >= prev.total_steps) {
+          clearInterval(playbackIntervalRef.current);
+          playbackIntervalRef.current = null;
+          return { ...prev, clock_state: 'completed' };
+        }
+        const cur = new Date(prev.current_replay_time);
+        cur.setHours(cur.getHours() + 1);
+        const nextTimeIso = cur.toISOString();
+        loadForecastsForTime(nextTimeIso);
+        return {
+          ...prev,
+          current_step: prev.current_step + 1,
+          current_replay_time: nextTimeIso,
+        };
+      });
+    }, 700);
   };
 
-  const handlePause = async () => {
-    const updated = await controlReplay(activeRunId, 'pause');
-    if (updated) setReplayState(updated);
+  const handlePause = () => {
+    if (playbackIntervalRef.current) {
+      clearInterval(playbackIntervalRef.current);
+      playbackIntervalRef.current = null;
+    }
+    setReplayState((prev) => prev ? { ...prev, clock_state: 'paused' } : null);
   };
 
   const handleReset = async () => {
+    if (playbackIntervalRef.current) {
+      clearInterval(playbackIntervalRef.current);
+      playbackIntervalRef.current = null;
+    }
+
     const isDelayed = selectedScenario === 'delayed_weather_120m';
     const isMissing = selectedScenario === 'missing_weather';
+    const initialStartTime = '2024-07-06T00:00:00Z';
 
     const newState = await createReplay({
       run_id: activeRunId,
@@ -196,9 +226,9 @@ export const App: React.FC = () => {
 
     if (newState) {
       setReplayState(newState);
-      loadForecasts();
+      loadForecastsForTime(newState.current_replay_time);
     } else {
-      // Synthetic fallback initialization
+      // Synthetic fallback initialization back to hour 0
       setReplayState({
         run_id: activeRunId,
         scenario: {
@@ -210,14 +240,15 @@ export const App: React.FC = () => {
           simulate_missing_weather: isMissing,
         },
         clock_state: 'initialized',
-        current_replay_time: '2024-07-08T12:00:00Z',
+        current_replay_time: initialStartTime,
         start_time: '2024-07-06T00:00:00Z',
         end_time: '2024-07-09T00:00:00Z',
         step_size_hours: 1,
         speed_multiplier: 1.0,
         total_steps: 72,
-        current_step: 60,
+        current_step: 0,
       });
+      loadForecastsForTime(initialStartTime);
     }
   };
 

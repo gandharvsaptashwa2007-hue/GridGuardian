@@ -287,6 +287,7 @@ export const App: React.FC = () => {
               onReset={handleReset}
               onSelectScenario={handleSelectScenario}
               selectedScenario={selectedScenario}
+              isLiveMode={dataSourceMode === 'live_noaa'}
             />
 
             {/* Split Grid: Interactive Map + TreeSHAP Explainability Panel */}

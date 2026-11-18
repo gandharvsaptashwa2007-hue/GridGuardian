@@ -9,6 +9,7 @@ interface ReplayControlsProps {
   onReset: () => void;
   onSelectScenario: (scenarioId: string) => void;
   selectedScenario: string;
+  isLiveMode?: boolean;
 }
 
 export const ReplayControls: React.FC<ReplayControlsProps> = ({
@@ -19,6 +20,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
   onReset,
   onSelectScenario,
   selectedScenario,
+  isLiveMode = false,
 }) => {
   const isRunning = replayState?.clock_state === 'running';
   const isCompleted = replayState?.clock_state === 'completed';
@@ -28,8 +30,28 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
       : 80;
 
   return (
-    <div className="glass-panel px-5 py-3.5 flex flex-col gap-2.5" data-tour="replay-controls">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="glass-panel px-5 py-3.5 flex flex-col gap-2.5 relative overflow-hidden" data-tour="replay-controls">
+      {/* Restrictive Live NOAA Overlay when in live mode */}
+      {isLiveMode && (
+        <div className="absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-[3px] flex items-center justify-between px-6 border border-rose-500/30 rounded-xl animate-in fade-in duration-200">
+          <div className="flex items-center gap-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
+            <div>
+              <span className="text-xs font-bold text-rose-300 font-mono tracking-wider uppercase flex items-center gap-2">
+                📡 Live NOAA Real-Time Stream Active
+              </span>
+              <p className="text-[11px] text-slate-300 mt-0.5">
+                Historical time-scrubbing controls are disabled in live operational mode. Real-time telemetry is ingested continuously.
+              </p>
+            </div>
+          </div>
+          <div className="hidden sm:flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg bg-rose-950/60 border border-rose-800/60 text-rose-300">
+            <span>● 0m Latency Feed</span>
+          </div>
+        </div>
+      )}
+
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${isLiveMode ? 'opacity-30 pointer-events-none filter blur-[1px]' : ''}`}>
         {/* Simulation Clock & Landfall Milestone */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">

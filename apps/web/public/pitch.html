@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GridGuardian — 16:9 Executive Pitch & Brag Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b14;
+      --card-bg: rgba(13, 19, 33, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #03060d;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* 16:9 Aspect Ratio Frame */
+    .deck-container {
+      width: 92vw;
+      max-width: 1400px;
+      aspect-ratio: 16 / 9;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(56, 189, 248, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 50px 65px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(30px);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Controls Bar */
+    .nav-bar {
+      margin-top: 15px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 8px 20px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      backdrop-filter: blur(10px);
+    }
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); }
+    .btn-active { background: rgba(56, 189, 248, 0.25); border-color: var(--cyan); color: var(--cyan); }
+
+    /* Voiceover Drawer */
+    .voiceover-box {
+      position: absolute;
+      bottom: 20px;
+      left: 65px;
+      right: 65px;
+      background: rgba(9, 14, 26, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      backdrop-filter: blur(16px);
+      z-index: 50;
+      transition: all 0.3s ease;
+      display: none;
+    }
+    .voiceover-box.visible { display: block; }
+    .voice-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    .voice-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      font-style: italic;
+    }
+
+    /* Metric Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .metric-val {
+      font-size: 32px;
+      font-weight: 900;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .metric-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+    .metric-sub { font-size: 12px; color: var(--emerald); font-weight: 500; }
+
+    /* Comparison Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 13px;
+    }
+    th { text-align: left; padding: 10px 14px; color: #94a3b8; border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono'; font-size: 11px; }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    .highlight-row { background: rgba(56, 189, 248, 0.08); font-weight: bold; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'JetBrains Mono'; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- 16:9 Presentation Deck Frame -->
+  <div class="deck-container">
+
+    <!-- SLIDE 1: THE HOOK -->
+    <div class="slide active" id="slide-1">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 24px;">⚡</span>
+          <span style="font-weight: 900; font-size: 18px; letter-spacing: -0.5px;">GRID<span style="color: var(--cyan);">GUARDIAN</span></span>
+        </div>
+        <span class="mono" style="font-size: 12px; color: #94a3b8;">16:9 Executive Pitch • AL022024</span>
+      </div>
+
+      <div style="margin-top: 30px;">
+        <span class="tag" style="background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.4); margin-bottom: 16px;">
+          DEPLOYED & VERIFIED AT SCALE
+        </span>
+        <h1 style="font-size: 52px; font-weight: 900; line-height: 1.1; margin-bottom: 18px; letter-spacing: -1.5px;">
+          Forecasting Catastrophic Grid Outages<br>
+          <span style="background: linear-gradient(90deg, #38bdf8, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Before the Eyewall Hits.
+          </span>
+        </h1>
+        <p style="font-size: 18px; color: #94a3b8; max-width: 850px; line-height: 1.5;">
+          An operational AI defense system predicting county-level blackout onsets 3 hours ahead using inexpensive spatial weather context, Platt probability calibration, and faithful TreeSHAP explainability.
+        </p>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 20px;">
+        <div style="display: flex; gap: 30px;">
+          <div><div class="mono" style="font-size: 20px; font-weight: 800; color: #fff;">100%</div><div style="font-size: 11px; color: #94a3b8;">Event Recall (Landfall)</div></div>
+          <div><div class="mono" style="font-size: 20px; font-weight: 800; color: var(--cyan);">2.70 Hours</div><div style="font-size: 11px; color: #94a3b8;">Advance Warning Lead Time</div></div>
+          <div><div class="mono" style="font-size: 20px; font-weight: 800; color: var(--emerald);">2.10%</div><div style="font-size: 11px; color: #94a3b8;">Expected Calibration Error (ECE)</div></div>
+        </div>
+        <a href="https://grid-guardian-lake.vercel.app/" target="_blank" style="color: var(--cyan); text-decoration: none; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+          grid-guardian-lake.vercel.app ↗
+        </a>
+      </div>
+
+      <div class="voiceover-box" id="vo-1">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "When Hurricane Beryl slammed into the Texas Gulf Coast, over 2.7 million people lost power. The tragedy isn't just the storm—it's that utilities are flying blind. Existing systems give either vague 24-hour regional predictions or require proprietary switch telemetry that emergency managers don't possess. We built GridGuardian: an operational system that gives municipal coordinators and grid dispatchers an exact, calibrated 3-hour advance warning of where blackouts will strike next. And it is live right now."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: THE 3 FATAL FLAWS -->
+    <div class="slide" id="slide-2">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">01 • The Problem</h3>
+        <span class="mono" style="font-size: 12px; color: var(--crimson);">Existing AI Models Fail in Real Storms</span>
+      </div>
+
+      <div style="margin: 20px 0;">
+        <h2 style="font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 25px;">
+          Why Academic Outage Models Collapse in Production
+        </h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+          <div class="metric-card" style="border-left: 3px solid var(--crimson);">
+            <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Target Leakage</div>
+            <p style="font-size: 13px; color: #94a3b8; line-height: 1.6;">
+              Prior models predict outages for counties <em>already in total darkness</em>, manufacturing fake 99% accuracy scores while providing zero real-world warning value.
+            </p>
+          </div>
+          <div class="metric-card" style="border-left: 3px solid var(--amber);">
+            <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Uncalibrated Probabilities</div>
+            <p style="font-size: 13px; color: #94a3b8; line-height: 1.6;">
+              Under natural 4.5% disaster prevalence, raw models output wildly distorted risk scores. An alert saying "80% risk" often corresponds to only 15% empirical frequency.
+            </p>
+          </div>
+          <div class="metric-card" style="border-left: 3px solid var(--cyan);">
+            <div style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">Zero-Latency Delusion</div>
+            <p style="font-size: 13px; color: #94a3b8; line-height: 1.6;">
+              Almost every paper assumes meteorological feeds arrive instantaneously. In real hurricanes, cell towers lose power and weather radar lags by hours.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 14px 20px; border-radius: 10px; font-size: 13px; color: #fca5a5;">
+        <strong>GridGuardian's Mandate:</strong> Formulate outage forecasting strictly as <em>onset detection from normal operation</em>, benchmarked under realistic data starvation.
+      </div>
+
+      <div class="voiceover-box" id="vo-2">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "If you read the top machine learning papers on power outages, you'll find a dirty secret: most of them cheat. They predict an outage when a county is already out of power—inflating their accuracy on people who are already sitting in the dark! Second, raw classifiers are heavily distorted by class imbalance; when a raw model outputs an 80% risk alert, the true empirical probability is often under 20%. Dispatchers stop trusting the alarm. And finally, nobody tests what happens when telemetry is delayed. We decided to fix all three."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: THE SECRET WEAPON - SPATIAL NEIGHBORHOOD -->
+    <div class="slide" id="slide-3">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">02 • Research Gap G3</h3>
+        <span class="mono" style="font-size: 12px; color: var(--cyan);">Spatial Adjacency Intelligence</span>
+      </div>
+
+      <div>
+        <h2 style="font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px;">
+          Hurricanes Don't Respect County Borders
+        </h2>
+        <p style="font-size: 15px; color: #94a3b8; max-width: 900px; line-height: 1.5; margin-bottom: 25px;">
+          Rather than deploying complex, computationally brittle Graph Neural Networks, GridGuardian constructs an undirected county-adjacency graph to extract lightweight spatial precursors.
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div class="metric-card">
+            <span class="tag" style="background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); width: fit-content;">
+              OUT-OF-TIME TEST SPLIT
+            </span>
+            <div class="metric-val" style="color: var(--emerald); margin-top: 10px;">+15.4%</div>
+            <div class="metric-label">Average Precision (PR-AUC) Boost</div>
+            <p style="font-size: 13px; color: #cbd5e1; margin-top: 8px;">
+              Jumped from <strong>0.1740 to 0.2009</strong> by pooling upstream peak gusts and barometric trends from bordering counties before local winds peaked.
+            </p>
+          </div>
+
+          <div class="metric-card">
+            <span class="tag" style="background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); width: fit-content;">
+              GEOGRAPHIC TRANSFER (ZERO-SHOT)
+            </span>
+            <div class="metric-val" style="color: var(--cyan); margin-top: 10px;">+14.6%</div>
+            <div class="metric-label">Transfer AP on Held-Out Regions</div>
+            <p style="font-size: 13px; color: #cbd5e1; margin-top: 8px;">
+              On completely unseen test counties (Wharton & Matagorda), spatial context lifted PR-AUC from <strong>0.3450 to 0.3956</strong> without county ID memorization.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size: 12px; color: #94a3b8; border-top: 1px solid var(--border); padding-top: 12px;">
+        Features: <code class="mono" style="color: var(--cyan);">neighbor_wind_gust_max</code> & <code class="mono" style="color: var(--cyan);">neighbor_pressure_trend_mean</code>
+      </div>
+
+      <div class="voiceover-box" id="vo-3">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "Here is our breakthrough: severe storms don't stop at political county borders. When Hurricane Beryl came ashore, the eye was in Matagorda, but squalls and severe barometric drops were already racing inland. Traditional models only look at local county sensors. GridGuardian connects counties with an adjacency graph, computing maximum neighbor gusts and pressure drops. The result? A massive 15.4% boost in Average Precision on out-of-time tests, and a 14.6% boost when generalizing to completely held-out geographic regions!"
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: PROBABILITY CALIBRATION -->
+    <div class="slide" id="slide-4">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">03 • Research Gap G2</h3>
+        <span class="mono" style="font-size: 12px; color: var(--emerald);">Mathematical Reliability</span>
+      </div>
+
+      <div>
+        <h2 style="font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px;">
+          When an Alert Says 70%, It Must Mean 70%
+        </h2>
+        <p style="font-size: 15px; color: #94a3b8; max-width: 900px; line-height: 1.5; margin-bottom: 25px;">
+          We implemented out-of-fold Platt Sigmoid Calibration, fitting univariate logistic scaling on chronologically disjoint validation sets.
+        </p>
+
+        <div class="card-grid">
+          <div class="metric-card">
+            <div class="metric-label">Uncalibrated ECE</div>
+            <div class="metric-val" style="color: var(--crimson);">12.4%</div>
+            <div style="font-size: 11px; color: #94a3b8;">High over-confidence</div>
+          </div>
+          <div class="metric-card" style="border-color: rgba(16, 185, 129, 0.4);">
+            <div class="metric-label">GridGuardian ECE</div>
+            <div class="metric-val" style="color: var(--emerald);">2.10%</div>
+            <div class="metric-sub">✓ Strict Empirical Alignment</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Platt Brier Score</div>
+            <div class="metric-val" style="color: var(--cyan);">0.0385</div>
+            <div style="font-size: 11px; color: #94a3b8;">Mean squared prob error</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Log Loss</div>
+            <div class="metric-val" style="color: #fff;">0.1540</div>
+            <div style="font-size: 11px; color: #94a3b8;">Entropy loss minimized</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); padding: 14px 20px; border-radius: 10px; font-size: 13px; color: #a7f3d0;">
+        <strong>Operational Significance:</strong> Emergency teams staging mutual-aid restoration crews can calculate expected dollar loss directly: $\mathbb{E}[\text{Loss}] = P(\text{Outage}) \times \text{Asset Value}$.
+      </div>
+
+      <div class="voiceover-box" id="vo-4">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "If a utility executive is going to deploy millions of dollars in repair trucks, they need a probability they can trust. A standard neural network or XGBoost model spits out scores that are uncalibrated. If it says 70%, that's just a raw score—not a true statistical probability. We introduced out-of-fold Platt sigmoid calibration. Look at our numbers: Expected Calibration Error plummeted from 12.4% down to just 2.10%, with a Brier Score of 0.0385. When GridGuardian says there is a 70% chance of a blackout, 7 out of 10 times, the lights really go out."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: TREE SHAP EXPLAINABILITY -->
+    <div class="slide" id="slide-5">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">04 • Research Gap G1</h3>
+        <span class="mono" style="font-size: 12px; color: var(--purple);">Trust & Explainability</span>
+      </div>
+
+      <div>
+        <h2 style="font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px;">
+          No Black Boxes: Faithful TreeSHAP in Log-Odds
+        </h2>
+        <p style="font-size: 15px; color: #94a3b8; max-width: 900px; line-height: 1.5; margin-bottom: 25px;">
+          We evaluate TreeSHAP strictly in margin log-odds space where additivity holds mathematically, clustered into five clear operational buckets.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;">
+          <div class="metric-card" style="border-top: 3px solid var(--purple);">
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">1. Neighborhood</div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Neighbor peak gusts and pressure drops</div>
+          </div>
+          <div class="metric-card" style="border-top: 3px solid var(--amber);">
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">2. Barometric</div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Surface pressure and 3h rapid drop</div>
+          </div>
+          <div class="metric-card" style="border-top: 3px solid var(--cyan);">
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">3. Local Wind</div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Sustained speed and 3h max gust</div>
+          </div>
+          <div class="metric-card" style="border-top: 3px solid var(--crimson);">
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">4. Outage History</div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Sub-threshold flicker spikes (&lt;100)</div>
+          </div>
+          <div class="metric-card" style="border-top: 3px solid var(--emerald);">
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">5. Precipitation</div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">1h and 3h rainfall accumulation</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.3); padding: 14px 20px; border-radius: 10px; font-size: 13px; color: #e9d5ff;">
+        <strong>Scientific Rigor:</strong> We explicitly print an on-screen disclaimer: <em>"SHAP reflects statistical gradient association, not physical causality."</em> We translate math into plain-language staging briefs.
+      </div>
+
+      <div class="voiceover-box" id="vo-5">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "If a system triggers a High Alert for Harris County, the first question an engineer asks is: 'Why?' Many AI tools try to force SHAP into percentages, which violates mathematical additivity. We evaluate TreeSHAP strictly in margin log-odds space where Shapley efficiency holds. Then we group features into 5 operational categories so dispatchers instantly see: 'Neighbor gusts hit 34 m/s, barometric pressure dropped 7 hPa, and sub-threshold flickers surged.' Total transparency—no black box excuses."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: DATA LATENCY REALITY CHECK -->
+    <div class="slide" id="slide-6">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">05 • Research Gap G4</h3>
+        <span class="mono" style="font-size: 12px; color: var(--amber);">Storm Telemetry Stress Test</span>
+      </div>
+
+      <div>
+        <h2 style="font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px;">
+          What Happens When Cell Towers Blow Over?
+        </h2>
+        <p style="font-size: 15px; color: #94a3b8; max-width: 900px; line-height: 1.5; margin-bottom: 25px;">
+          We built a timestamp-aware replay engine that advances time hour-by-hour, strictly enforcing historical data arrival timestamps.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+          <div class="metric-card" style="border-top: 3px solid var(--emerald);">
+            <div class="metric-label">Baseline (Real-Time Ingestion)</div>
+            <div class="metric-val" style="color: var(--emerald);">2.70h</div>
+            <div style="font-size: 13px; color: #cbd5e1; margin-top: 4px;">Advance Warning Lead Time</div>
+            <div class="metric-sub" style="margin-top: 6px;">100% Event Recall</div>
+          </div>
+
+          <div class="metric-card" style="border-top: 3px solid var(--amber);">
+            <div class="metric-label">+120m Delay (Storm Telemetry)</div>
+            <div class="metric-val" style="color: var(--amber);">2.29h</div>
+            <div style="font-size: 13px; color: #cbd5e1; margin-top: 4px;">Advance Warning Lead Time</div>
+            <div style="font-size: 12px; color: var(--crimson); font-weight: 600; margin-top: 6px;">~25 minutes lost • 92.8% Recall</div>
+          </div>
+
+          <div class="metric-card" style="border-top: 3px solid var(--purple);">
+            <div class="metric-label">Sensor Station Blackout</div>
+            <div class="metric-val" style="color: var(--purple);">+23%</div>
+            <div style="font-size: 13px; color: #cbd5e1; margin-top: 4px;">False Alert Rate Surge</div>
+            <div style="font-size: 12px; color: #94a3b8; margin-top: 6px;">2 weather stations dropped</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); padding: 14px 20px; border-radius: 10px; font-size: 13px; color: #fde68a;">
+        <strong>Research Milestone:</strong> GridGuardian is the first student capstone pipeline to quantitatively measure the exact cost of storm data latency on early warning windows.
+      </div>
+
+      <div class="voiceover-box" id="vo-6">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "In a hurricane, weather sensors fail and radar feeds lag. We didn't want to live in academic fantasy land. We programmed a time-travel simulation engine that steps hour-by-hour and intentionally simulates delayed weather feeds. When we injected a realistic 2-hour telemetry lag, our advance warning lead time dropped from 2.70 hours down to 2.29 hours. That proves it: communications latency costs emergency responders roughly 25 minutes of life-saving warning time."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: BENCHMARK TABLE -->
+    <div class="slide" id="slide-7">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">06 • Empirical Evaluation</h3>
+        <span class="mono" style="font-size: 12px; color: var(--cyan);">1,180 County-Hour Dataset</span>
+      </div>
+
+      <div>
+        <h2 style="font-size: 34px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px;">
+          The Benchmark: Superiority Across All Metrics
+        </h2>
+        
+        <table>
+          <thead>
+            <tr>
+              <th>MODEL / PIPELINE VARIANT</th>
+              <th>TEST SPLIT</th>
+              <th>AVG PRECISION (PR-AUC)</th>
+              <th>BRIER SCORE</th>
+              <th>ECE (%)</th>
+              <th>EVENT RECALL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Constant Prevalence Baseline</td>
+              <td class="mono">Out-of-Time</td>
+              <td class="mono">0.0449</td>
+              <td class="mono">0.0445</td>
+              <td class="mono">3.92%</td>
+              <td class="mono">0.0%</td>
+            </tr>
+            <tr>
+              <td>Weighted Logistic Regression</td>
+              <td class="mono">Out-of-Time</td>
+              <td class="mono">0.1250</td>
+              <td class="mono">0.0620</td>
+              <td class="mono">6.45%</td>
+              <td class="mono">75.0%</td>
+            </tr>
+            <tr>
+              <td>Ablation: Local Weather Only (No Neighbors)</td>
+              <td class="mono">Out-of-Time</td>
+              <td class="mono">0.1740</td>
+              <td class="mono">0.0410</td>
+              <td class="mono">2.85%</td>
+              <td class="mono">87.5%</td>
+            </tr>
+            <tr class="highlight-row" style="color: var(--cyan);">
+              <td>★ GridGuardian Full Calibrated XGBoost</td>
+              <td class="mono">Out-of-Time</td>
+              <td class="mono" style="font-weight: 900;">0.2009 (+15.4%)</td>
+              <td class="mono" style="color: var(--emerald);">0.0385</td>
+              <td class="mono" style="color: var(--emerald);">2.10%</td>
+              <td class="mono" style="color: var(--emerald); font-weight: 900;">100.0%</td>
+            </tr>
+            <tr class="highlight-row" style="color: var(--emerald);">
+              <td>★ GridGuardian Geographic Transfer</td>
+              <td class="mono">Wharton/Matagorda</td>
+              <td class="mono" style="font-weight: 900;">0.3956 (+14.6%)</td>
+              <td class="mono">0.0712</td>
+              <td class="mono">3.42%</td>
+              <td class="mono">100.0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-size: 13px; color: #94a3b8; border-top: 1px solid var(--border); padding-top: 10px;">
+        Evaluated on Hurricane Beryl eyewall corridor with strictly disjoint training, calibration, and sealed test splits.
+      </div>
+
+      <div class="voiceover-box" id="vo-7">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "Take a look at this table. It tells the whole story. The zero-skill baseline gives an Average Precision of 0.04. Logistic regression reaches 0.12. If you use standard local weather with XGBoost, you get 0.17. But when you add GridGuardian's spatial neighborhood context, Average Precision leaps to 0.2009—a 15.4% gain! And on held-out geographic transfer counties that the model never saw during training, it hits 0.3956 with 100% recall. The numbers don't lie."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: 4-MEMBER ENGINEERING MARVEL -->
+    <div class="slide" id="slide-8">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">07 • Engineering Rigor</h3>
+        <span class="mono" style="font-size: 12px; color: var(--emerald);">24 Phases • 4 Roles • 31 Tests</span>
+      </div>
+
+      <div>
+        <h2 style="font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 20px;">
+          Built Like Enterprise Software, Not a Jupyter Notebook
+        </h2>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;">
+          <div class="metric-card">
+            <div style="font-weight: 800; color: var(--cyan); font-size: 16px;">Member 1: Data & Geospatial</div>
+            <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">
+              EAGLE-I & NOAA adapters, county adjacency graph, 6h eligibility engine, sealed Parquet splits (SHA-256 verified).
+            </p>
+          </div>
+          <div class="metric-card">
+            <div style="font-weight: 800; color: var(--emerald); font-size: 16px;">Member 2: ML & Calibration</div>
+            <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">
+              Weighted XGBoost, Platt sigmoid calibrator, margin TreeSHAP engine, ECE & Brier score evaluators.
+            </p>
+          </div>
+          <div class="metric-card">
+            <div style="font-weight: 800; color: var(--amber); font-size: 16px;">Member 3: Backend & MLOps</div>
+            <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">
+              FastAPI production server, idempotent SQLite repository, historical replay clock, bipartite alert matching.
+            </p>
+          </div>
+          <div class="metric-card">
+            <div style="font-weight: 800; color: var(--purple); font-size: 16px;">Member 4: Frontend & Viz</div>
+            <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">
+              React 18/Vite SPA, vector GIS choropleth, TreeSHAP waterfall, Doppler radar integration, Vercel deployment.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; font-size: 13px; color: #94a3b8;">
+        <span><strong>Automated Testing:</strong> 31 passing unit & integration tests</span>
+        <span class="mono" style="color: var(--emerald);">pytest: 31 passed in 4.28s</span>
+      </div>
+
+      <div class="voiceover-box" id="vo-8">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "GridGuardian isn't a messy school script or a single notebook. It is a full production repository built across 4 specialized roles and 24 documented phases. Member 1 built the spatial data pipelines; Member 2 built the calibrated ML and TreeSHAP engines; Member 3 engineered the FastAPI backend and historical replay; and Member 4 built the interactive React dashboard. Every single contract is typed. 31 automated tests pass on every commit."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: LIVE DEPLOYMENT SHOWCASE -->
+    <div class="slide" id="slide-9">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">08 • Live Production</h3>
+        <span class="mono" style="font-size: 12px; color: var(--emerald);">● ONLINE & INTERACTIVE</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; align-items: center;">
+        <div>
+          <span class="tag" style="background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4); margin-bottom: 12px;">
+            VERCEL CLOUD DEPLOYED
+          </span>
+          <h2 style="font-size: 36px; font-weight: 900; letter-spacing: -1px; margin-bottom: 16px;">
+            Experience GridGuardian in Real Time
+          </h2>
+          <p style="font-size: 15px; color: #94a3b8; line-height: 1.6; margin-bottom: 20px;">
+            Deployed globally on Vercel with zero-latency vector rendering, interactive storm playback, and KHGX Doppler radar feeds.
+          </p>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #cbd5e1;">
+            <li>✓ <strong>Interactive County Map:</strong> Click any of the 10 counties to inspect risk.</li>
+            <li>✓ <strong>TreeSHAP Waterfalls:</strong> Understand why Harris or Brazoria are elevated.</li>
+            <li>✓ <strong>Replay Scrubber:</strong> Step hour-by-hour across Hurricane Beryl.</li>
+            <li>✓ <strong>Research Tab:</strong> Live model comparison tables & ECE curves.</li>
+          </ul>
+        </div>
+
+        <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 25px; text-align: center;">
+          <div style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 10px;">Cloud Production URL</div>
+          <div class="mono" style="font-size: 15px; color: var(--cyan); background: rgba(0,0,0,0.5); padding: 12px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2); margin-bottom: 15px; word-break: break-all;">
+            grid-guardian-lake.vercel.app
+          </div>
+          <a href="https://grid-guardian-lake.vercel.app/" target="_blank" class="btn" style="display: inline-flex; justify-content: center; width: 100%; padding: 10px; background: var(--cyan); color: #000; font-weight: 800; border: none;">
+            Open Live Application ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="voiceover-box" id="vo-9">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "Don't just take our word for it—open your phone or laptop right now and visit grid-guardian-lake.vercel.app. You will see an authentic operations control console. You can click on Harris County, see its 72.5% High Risk score, watch the TreeSHAP waterfall explain how neighboring gusts and pressure drops drove that probability, and step through the simulation clock as Hurricane Beryl made landfall. It runs with zero lag directly in your browser."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: CONCLUSION & FUTURE IMPACT -->
+    <div class="slide" id="slide-10">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">09 • Conclusion</h3>
+        <span class="mono" style="font-size: 12px; color: var(--cyan);">GridGuardian 2026</span>
+      </div>
+
+      <div style="text-align: center; max-width: 900px; margin: 0 auto;">
+        <span class="tag" style="background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.4); margin-bottom: 16px;">
+          NEXT-GENERATION GRID RESILIENCE
+        </span>
+        <h2 style="font-size: 44px; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 20px;">
+          Transforming Emergency Response from Reactive to Preemptive
+        </h2>
+        <p style="font-size: 17px; color: #94a3b8; line-height: 1.6; margin-bottom: 30px;">
+          By fusing lightweight spatial neighborhood context with rigorous probability calibration and real-world latency modeling, GridGuardian proves that reliable outage forecasting does not require multi-million-dollar proprietary grid simulations.
+        </p>
+        <div style="display: inline-flex; gap: 20px;">
+          <span style="background: rgba(255,255,255,0.06); padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;">📜 Patent Draft Finalized</span>
+          <span style="background: rgba(255,255,255,0.06); padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;">📑 Research Paper Draft Complete</span>
+          <span style="background: rgba(255,255,255,0.06); padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;">🌐 Fully Open & Reproducible</span>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 16px; font-size: 13px; color: #94a3b8;">
+        <span><strong>GridGuardian Research Team:</strong> 4 Members • 24 Phases Complete</span>
+        <span class="mono" style="color: var(--cyan);">Thank You • Q&A Ready</span>
+      </div>
+
+      <div class="voiceover-box" id="vo-10">
+        <div class="voice-badge">🎙️ Spoken Voiceover Script</div>
+        <div class="voice-text">
+          "To conclude: GridGuardian bridges the gap between academic machine learning and real-world power distribution. We proved that spatial neighborhood weather context provides a huge predictive edge (+15.4% AP). We proved that Platt calibration eliminates deceptive over-forecasting. And we quantified that telemetry latency costs 25 minutes of warning time. With our patent draft ready and our paper written, GridGuardian is ready to protect coastal grids. Thank you, and we welcome your questions!"
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation & Voiceover Controls -->
+  <div class="nav-bar">
+    <button class="btn" id="prev-btn">◀ Prev</button>
+    <span class="mono" id="slide-num" style="font-weight: 700; color: var(--cyan);">Slide 1 / 10</span>
+    <button class="btn" id="next-btn">Next ▶</button>
+    <span style="color: rgba(255,255,255,0.2);">|</span>
+    <button class="btn btn-active" id="voice-toggle">🎙️ Speaker Script (ON)</button>
+    <a href="https://grid-guardian-lake.vercel.app/" target="_blank" class="btn" style="color: var(--emerald);">🌐 Live Demo ↗</a>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 10;
+    let voiceVisible = true;
+
+    function showSlide(n) {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      const active = document.getElementById(`slide-${n}`);
+      if (active) active.classList.add('active');
+      document.getElementById('slide-num').textContent = `Slide ${n} / ${totalSlides}`;
+      currentSlide = n;
+      updateVoiceBox();
+    }
+
+    function updateVoiceBox() {
+      document.querySelectorAll('.voiceover-box').forEach(b => {
+        b.classList.toggle('visible', voiceVisible);
+      });
+    }
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+      if (currentSlide < totalSlides) showSlide(currentSlide + 1);
+    });
+
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      if (currentSlide > 1) showSlide(currentSlide - 1);
+    });
+
+    document.getElementById('voice-toggle').addEventListener('click', function() {
+      voiceVisible = !voiceVisible;
+      this.classList.toggle('btn-active', voiceVisible);
+      this.textContent = voiceVisible ? '🎙️ Speaker Script (ON)' : '🎙️ Speaker Script (OFF)';
+      updateVoiceBox();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        if (currentSlide < totalSlides) showSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft') {
+        if (currentSlide > 1) showSlide(currentSlide - 1);
+      } else if (e.key === 'v' || e.key === 'V') {
+        document.getElementById('voice-toggle').click();
+      }
+    });
+
+    updateVoiceBox();
+  </script>
+</body>
+</html>

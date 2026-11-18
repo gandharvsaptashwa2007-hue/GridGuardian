@@ -1,0 +1,6 @@
+Most power outage models fail because weather doesn't respect county borders.
+
+Introducing GridGuardian: short-term outage risk forecasting using inter-county graph context, gradient-boosted decision trees, and TreeSHAP physics attribution.
+
+Explore the live dashboard: https://grid-guardian-lake.vercel.app/
+Video demo: https://grid-guardian-lake.vercel.app/video/launch.mp4

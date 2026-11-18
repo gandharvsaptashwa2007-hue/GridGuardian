@@ -93,11 +93,31 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
 
-        {/* Right Info: Storm Event Badge (Replaces clunky API/scenario boxes) */}
-        <div className="hidden md:flex items-center gap-2 text-xs text-slate-300 font-mono">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-          <span className="text-slate-400">Target Event:</span>
-          <span className="font-semibold text-slate-200">Hurricane Beryl (AL022024)</span>
+        {/* Right Info: Video, Deck & Storm Event Badge */}
+        <div className="hidden md:flex items-center gap-3 text-xs">
+          <a
+            href="/video.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 font-semibold transition-all shadow-sm"
+          >
+            <span>▶</span>
+            <span>Launch Video</span>
+          </a>
+          <a
+            href="/pitch.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/[0.08] font-semibold transition-all"
+          >
+            <span>📊</span>
+            <span>Pitch Deck</span>
+          </a>
+          <div className="flex items-center gap-2 text-slate-300 font-mono pl-2 border-l border-white/[0.08]">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="text-slate-400">Target:</span>
+            <span className="font-semibold text-slate-200">Hurricane Beryl</span>
+          </div>
         </div>
       </div>
     </header>

@@ -110,6 +110,19 @@ export const App: React.FC = () => {
         console.warn('Backend connection issue:', err);
         setBackendOnline(false);
       }
+
+      // Check if user has seen onboarding tour before
+      try {
+        const hasSeenTour = localStorage.getItem('gridguardian_tour_seen');
+        if (!hasSeenTour) {
+          // Slight delay so DOM elements have rendered
+          setTimeout(() => {
+            setIsTourOpen(true);
+          }, 800);
+        }
+      } catch (e) {
+        console.warn('localStorage not accessible:', e);
+      }
     }
     loadInitialData();
   }, []);
@@ -276,7 +289,14 @@ export const App: React.FC = () => {
       {/* Interactive Onboarding Tour Modal */}
       <OnboardingTour
         isOpen={isTourOpen}
-        onClose={() => setIsTourOpen(false)}
+        onClose={() => {
+          setIsTourOpen(false);
+          try {
+            localStorage.setItem('gridguardian_tour_seen', 'true');
+          } catch (e) {
+            // ignore
+          }
+        }}
         steps={tourSteps}
       />
 

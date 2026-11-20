@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
 import { CountyMetadata, PredictionPayload } from '../types';
 
 interface RiskMapProps {
@@ -6,85 +7,83 @@ interface RiskMapProps {
   forecasts: Record<string, PredictionPayload>;
   selectedFips: string;
   onSelectCounty: (fips: string) => void;
+  dataSourceMode?: 'beryl_replay' | 'live_noaa';
 }
 
-interface CountyGeoShape {
-  fips: string;
-  path: string;
-  labelX: number;
-  labelY: number;
-}
-
-const COUNTY_SHAPES: Record<string, CountyGeoShape> = {
-  // Montgomery (North - Conroe / Woodlands)
-  '48339': {
-    fips: '48339',
-    path: 'M 345,50 L 500,50 L 500,150 L 345,150 Z',
-    labelX: 422,
-    labelY: 96,
-  },
-  // Waller (Northwest)
-  '48473': {
-    fips: '48473',
-    path: 'M 230,110 L 340,110 L 340,225 L 230,225 Z',
-    labelX: 285,
-    labelY: 165,
-  },
-  // Harris (Center Metropolitan Hub - Houston)
+// Elevation and geographic metadata per Texas Gulf Coast County
+export const COUNTY_GEOGRAPHY: Record<
+  string,
+  { elevationFt: number; terrain: string; coastal: boolean; bounds: [[number, number], [number, number]] }
+> = {
+  // Harris (Houston)
   '48201': {
-    fips: '48201',
-    path: 'M 345,155 L 515,155 L 515,260 L 380,260 L 380,230 L 345,230 Z',
-    labelX: 430,
-    labelY: 205,
+    elevationFt: 43,
+    terrain: 'Alluvial coastal plain & urban sprawl',
+    coastal: false,
+    bounds: [[29.50, -95.85], [30.15, -94.95]],
   },
-  // Liberty (Northeast)
-  '48291': {
-    fips: '48291',
-    path: 'M 520,70 L 660,70 L 660,195 L 520,195 Z',
-    labelX: 590,
-    labelY: 130,
-  },
-  // Chambers (East - Galveston Bay upper shoreline)
-  '48071': {
-    fips: '48071',
-    path: 'M 520,200 L 660,200 L 625,295 L 520,295 Z',
-    labelX: 585,
-    labelY: 245,
-  },
-  // Fort Bend (Southwest of Harris - Sugar Land)
-  '48157': {
-    fips: '48157',
-    path: 'M 230,230 L 375,230 L 375,325 L 230,325 Z',
-    labelX: 302,
-    labelY: 275,
-  },
-  // Galveston (Coastal Barrier Island and Bay)
+  // Galveston
   '48167': {
-    fips: '48167',
-    path: 'M 395,265 L 515,265 L 565,335 L 440,360 Z',
-    labelX: 468,
-    labelY: 308,
+    elevationFt: 7,
+    terrain: 'Barrier island, coastal marsh & bay',
+    coastal: true,
+    bounds: [[29.10, -95.25], [29.60, -94.65]],
   },
-  // Brazoria (Central Coast - Freeport / Angleton)
+  // Brazoria (Landfall corridor)
   '48039': {
-    fips: '48039',
-    path: 'M 250,330 L 390,330 L 435,420 L 250,420 Z',
-    labelX: 335,
-    labelY: 372,
+    elevationFt: 25,
+    terrain: 'Coastal prairie & river delta basin',
+    coastal: true,
+    bounds: [[28.85, -95.85], [29.45, -95.10]],
   },
-  // Wharton (Held-out Geographic Transfer West)
+  // Fort Bend
+  '48157': {
+    elevationFt: 82,
+    terrain: 'Brazos River terrace & prairie',
+    coastal: false,
+    bounds: [[29.25, -96.10], [29.80, -95.45]],
+  },
+  // Montgomery (Woodlands / Conroe)
+  '48339': {
+    elevationFt: 260,
+    terrain: 'Piney Woods upland hills',
+    coastal: false,
+    bounds: [[30.05, -95.85], [30.55, -95.15]],
+  },
+  // Liberty
+  '48291': {
+    elevationFt: 45,
+    terrain: 'Trinity River bottomlands & pine flatwoods',
+    coastal: false,
+    bounds: [[29.85, -95.15], [30.50, -94.50]],
+  },
+  // Chambers
+  '48071': {
+    elevationFt: 15,
+    terrain: 'Trinity Bay marsh & coastal flats',
+    coastal: true,
+    bounds: [[29.45, -94.95], [29.95, -94.35]],
+  },
+  // Waller
+  '48473': {
+    elevationFt: 215,
+    terrain: 'Rolling blackland prairie & Brazos terrace',
+    coastal: false,
+    bounds: [[29.80, -96.20], [30.25, -95.75]],
+  },
+  // Wharton (Held-out transfer)
   '48481': {
-    fips: '48481',
-    path: 'M 85,245 L 225,245 L 225,360 L 85,360 Z',
-    labelX: 155,
-    labelY: 300,
+    elevationFt: 110,
+    terrain: 'Colorado River plain & agricultural prairie',
+    coastal: false,
+    bounds: [[29.05, -96.55], [29.55, -95.90]],
   },
-  // Matagorda (Held-out Transfer Landfall County)
+  // Matagorda (Beryl Landfall Center)
   '48321': {
-    fips: '48321',
-    path: 'M 85,365 L 245,365 L 245,455 L 85,455 Z',
-    labelX: 165,
-    labelY: 410,
+    elevationFt: 12,
+    terrain: 'Matagorda Bay shoreline & delta salt marsh',
+    coastal: true,
+    bounds: [[28.50, -96.35], [29.10, -95.65]],
   },
 };
 
@@ -93,332 +92,386 @@ export const RiskMap: React.FC<RiskMapProps> = ({
   forecasts,
   selectedFips,
   onSelectCounty,
+  dataSourceMode = 'beryl_replay',
 }) => {
+  const [mapViewMode, setMapViewMode] = useState<'osm' | 'svg'>('osm');
+  const [tileTheme, setTileTheme] = useState<'dark' | 'topo'>('dark');
   const [hoveredFips, setHoveredFips] = useState<string | null>(null);
 
-  const getCountyStyle = (fips: string, isSelected: boolean) => {
-    const forecast = forecasts[fips];
-    if (!forecast) {
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const geoLayerGroupRef = useRef<L.LayerGroup | null>(null);
+
+  // Helper to get color codes based on probability & state
+  const getRiskColors = (fips: string, isSelected: boolean) => {
+    const f = forecasts[fips];
+    if (!f) {
+      return { fill: '#1e293b', stroke: '#475569', color: 'slate', text: 'Low' };
+    }
+    if (f.prediction_status === 'ongoing_episode') {
       return {
-        fill: '#131b2e',
-        stroke: '#334155',
-        textFill: '#94a3b8',
-        badgeBg: '#1e293b',
-        badgeBorder: '#475569',
+        fill: isSelected ? '#a855f7' : '#9333ea',
+        stroke: '#d8b4fe',
+        color: 'purple',
+        text: 'Blackout Active',
       };
     }
-
-    if (forecast.prediction_status === 'ongoing_episode') {
+    const p = f.probability ?? 0;
+    if (p >= 0.40) {
       return {
-        fill: isSelected ? 'rgba(168, 85, 247, 0.45)' : 'rgba(168, 85, 247, 0.25)',
-        stroke: '#c084fc',
-        textFill: '#e9d5ff',
-        badgeBg: 'rgba(88, 28, 135, 0.7)',
-        badgeBorder: '#9333ea',
+        fill: isSelected ? '#ef4444' : '#dc2626',
+        stroke: '#fca5a5',
+        color: 'rose',
+        text: `${(p * 100).toFixed(0)}% High`,
       };
     }
-
-    if (forecast.prediction_status !== 'issued' || forecast.probability === null) {
+    if (p >= 0.15) {
       return {
-        fill: '#131b2e',
-        stroke: '#334155',
-        textFill: '#94a3b8',
-        badgeBg: '#1e293b',
-        badgeBorder: '#475569',
+        fill: isSelected ? '#f59e0b' : '#d97706',
+        stroke: '#fde68a',
+        color: 'amber',
+        text: `${(p * 100).toFixed(0)}% Watch`,
       };
     }
-
-    switch (forecast.risk_band) {
-      case 'high':
-        return {
-          fill: isSelected ? 'rgba(239, 68, 68, 0.55)' : 'rgba(239, 68, 68, 0.32)',
-          stroke: '#f87171',
-          textFill: '#fecaca',
-          badgeBg: 'rgba(153, 27, 27, 0.75)',
-          badgeBorder: '#ef4444',
-        };
-      case 'watch':
-        return {
-          fill: isSelected ? 'rgba(245, 158, 11, 0.5)' : 'rgba(245, 158, 11, 0.28)',
-          stroke: '#fbbf24',
-          textFill: '#fef3c7',
-          badgeBg: 'rgba(146, 64, 14, 0.75)',
-          badgeBorder: '#f59e0b',
-        };
-      case 'low':
-      default:
-        return {
-          fill: isSelected ? 'rgba(16, 185, 129, 0.45)' : 'rgba(16, 185, 129, 0.22)',
-          stroke: '#34d399',
-          textFill: '#d1fae5',
-          badgeBg: 'rgba(6, 95, 70, 0.75)',
-          badgeBorder: '#10b981',
-        };
-    }
+    return {
+      fill: isSelected ? '#10b981' : '#059669',
+      stroke: '#a7f3d0',
+      color: 'emerald',
+      text: `${(p * 100).toFixed(0)}% Low`,
+    };
   };
 
-  const hoveredCounty = hoveredFips ? counties.find((c) => c.fips === hoveredFips) : null;
-  const hoveredForecast = hoveredFips ? forecasts[hoveredFips] : null;
+  // Initialize and update Leaflet Map
+  useEffect(() => {
+    if (mapViewMode !== 'osm' || !mapContainerRef.current) return;
+
+    if (!mapInstanceRef.current) {
+      // Free OpenStreetMap CartoDB Dark Matter / Topo tiles
+      const map = L.map(mapContainerRef.current, {
+        center: [29.55, -95.45], // Texas Gulf Coast center
+        zoom: 8.4,
+        minZoom: 7,
+        maxZoom: 13,
+        zoomControl: true,
+        attributionControl: false,
+      });
+
+      mapInstanceRef.current = map;
+      geoLayerGroupRef.current = L.layerGroup().addTo(map);
+
+      // Attribution small in bottom right
+      L.control
+        .attribution({ position: 'bottomright', prefix: false })
+        .addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> | CartoDB')
+        .addTo(map);
+    }
+
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    // Tile Layer: CartoDB Dark Matter or OpenTopoMap (both completely free & keyless)
+    map.eachLayer((layer) => {
+      if (layer instanceof L.TileLayer) {
+        map.removeLayer(layer);
+      }
+    });
+
+    const tileUrl =
+      tileTheme === 'topo'
+        ? 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
+        : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+    L.tileLayer(tileUrl, {
+      subdomains: 'abcd',
+      maxZoom: 19,
+    }).addTo(map);
+
+    // Refresh County Polygons & Markers
+    if (geoLayerGroupRef.current) {
+      geoLayerGroupRef.current.clearLayers();
+
+      counties.forEach((c) => {
+        const geo = COUNTY_GEOGRAPHY[c.fips];
+        const isSelected = c.fips === selectedFips;
+        const style = getRiskColors(c.fips, isSelected);
+        const forecast = forecasts[c.fips];
+
+        if (geo) {
+          // Render County Boundary Rectangle / Bounding Box
+          const bounds: L.LatLngBoundsExpression = geo.bounds;
+          const rect = L.rectangle(bounds, {
+            color: style.stroke,
+            weight: isSelected ? 3 : 1.5,
+            fillColor: style.fill,
+            fillOpacity: isSelected ? 0.45 : 0.25,
+            dashArray: isSelected ? undefined : '4, 4',
+          });
+
+          rect.on('click', () => {
+            onSelectCounty(c.fips);
+          });
+
+          rect.on('mouseover', () => {
+            setHoveredFips(c.fips);
+            rect.setStyle({ fillOpacity: 0.55, weight: 3 });
+          });
+
+          rect.on('mouseout', () => {
+            setHoveredFips(null);
+            rect.setStyle({ fillOpacity: isSelected ? 0.45 : 0.25, weight: isSelected ? 3 : 1.5 });
+          });
+
+          geoLayerGroupRef.current?.addLayer(rect);
+        }
+
+        // Custom HTML Marker showing County Name, Elevation & Outage Probability
+        const markerHtml = `
+          <div style="
+            background: rgba(7, 11, 20, 0.88);
+            border: 1px solid ${style.stroke};
+            border-radius: 8px;
+            padding: 4px 8px;
+            color: #f1f5f9;
+            font-family: ui-monospace, monospace;
+            font-size: 11px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+            white-space: nowrap;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            transform: translate(-50%, -50%);
+            ${isSelected ? 'ring: 2px solid #38bdf8; outline: 2px solid #38bdf8;' : ''}
+          ">
+            <div style="font-weight: 700; color: #fff;">${c.name}</div>
+            <div style="font-size: 9px; color: #94a3b8;">${geo ? `${geo.elevationFt} ft alt` : ''} • ${c.lat.toFixed(2)}°N</div>
+            <div style="font-size: 10px; font-weight: 800; color: ${style.stroke}; margin-top: 1px;">
+              ${style.text}
+            </div>
+          </div>
+        `;
+
+        const icon = L.divIcon({
+          html: markerHtml,
+          className: 'custom-map-pill',
+          iconSize: [110, 48],
+          iconAnchor: [55, 24],
+        });
+
+        const marker = L.marker([c.lat, c.lon], { icon });
+        marker.on('click', () => onSelectCounty(c.fips));
+        geoLayerGroupRef.current?.addLayer(marker);
+      });
+
+      // Add Hurricane Beryl Landfall Eye Indicator if in Beryl mode
+      if (dataSourceMode === 'beryl_replay') {
+        const eyeMarkerHtml = `
+          <div style="position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+            <div style="position: absolute; width: 32px; height: 32px; border-radius: 50%; background: rgba(239, 68, 68, 0.4); animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+            <div style="position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-shadow: 0 0 10px #ef4444;"></div>
+            <span style="position: absolute; top: -16px; font-size: 9px; font-family: monospace; font-weight: 800; color: #f87171; white-space: nowrap; background: rgba(0,0,0,0.7); padding: 1px 4px; border-radius: 4px;">
+              LANDFALL EYE (Cat 1)
+            </span>
+          </div>
+        `;
+        const eyeIcon = L.divIcon({
+          html: eyeMarkerHtml,
+          className: 'eye-indicator',
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+        });
+        const eyeMarker = L.marker([28.70, -95.95], { icon: eyeIcon });
+        geoLayerGroupRef.current?.addLayer(eyeMarker);
+      }
+    }
+  }, [mapViewMode, tileTheme, counties, forecasts, selectedFips, dataSourceMode, onSelectCounty]);
+
+  const selectedCounty = counties.find((c) => c.fips === selectedFips) || counties[0];
+  const selectedGeo = COUNTY_GEOGRAPHY[selectedFips] || { elevationFt: 43, terrain: 'Coastal Plain', coastal: false };
+  const selectedForecast = forecasts[selectedFips];
 
   return (
     <div className="glass-panel p-5 flex flex-col gap-3 relative" data-tour="risk-map">
-      {/* Streamlined, Uncluttered Header */}
+      {/* Map Header with GIS Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse" />
-              Texas Gulf Coast Outage Risk Map
+              Texas Gulf Coast GIS Risk Map
             </h2>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-950/80 text-sky-400 border border-sky-800/50">
-              3h Horizon
+              OpenStreetMap + Topo Engine
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Interactive county topology. Click any county to view TreeSHAP risk factors.
+            Geographic topography, live coordinates & elevation. Click any county boundary to inspect risk attribution.
           </p>
         </div>
 
-        {/* Clean, Non-Wrapping Horizontal Dot Legend */}
-        <div className="flex items-center gap-3 text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-white/[0.08] flex-shrink-0">
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" /> &lt;15% Low
-          </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]" /> 15–40% Watch
-          </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]" /> &ge;40% High
-          </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]" /> Outage Active
-          </span>
+        {/* View Toggle & Theme Selector */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center bg-slate-900/90 rounded-lg p-0.5 border border-white/[0.08] text-xs">
+            <button
+              onClick={() => setMapViewMode('osm')}
+              className={`px-2.5 py-1 rounded font-semibold transition-all ${
+                mapViewMode === 'osm' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              🗺️ GIS Map API
+            </button>
+            <button
+              onClick={() => setMapViewMode('svg')}
+              className={`px-2.5 py-1 rounded font-semibold transition-all ${
+                mapViewMode === 'svg' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              📐 Tactical Grid
+            </button>
+          </div>
+
+          {mapViewMode === 'osm' && (
+            <button
+              onClick={() => setTileTheme(tileTheme === 'dark' ? 'topo' : 'dark')}
+              className="px-2.5 py-1 rounded-lg text-xs font-mono font-medium border bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-white/[0.08] transition-all"
+              title="Toggle between Dark Satellite Matter and OpenTopoMap Elevation Contours"
+            >
+              {tileTheme === 'dark' ? '🏔️ Topo View' : '🌑 Dark View'}
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Map Canvas with GIS Radar Grid Styling */}
-      <div className="relative w-full flex items-center justify-center bg-gradient-to-b from-[#060b17] via-[#081022] to-[#040814] rounded-xl p-3 border border-white/[0.08] overflow-hidden shadow-inner">
-        <svg viewBox="0 0 740 500" className="w-full max-w-3xl h-auto select-none">
-          <defs>
-            {/* Water Gradient */}
-            <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#08203e" stopOpacity="0.5" />
-              <stop offset="50%" stopColor="#051429" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#020914" stopOpacity="0.95" />
-            </linearGradient>
+      {/* Main Map Container */}
+      <div className="relative w-full rounded-xl overflow-hidden border border-white/[0.08] shadow-inner bg-slate-950 min-h-[460px] flex items-center justify-center">
+        {mapViewMode === 'osm' ? (
+          <div ref={mapContainerRef} className="w-full h-[460px] z-10" />
+        ) : (
+          /* SVG Tactical Radar Fallback View */
+          <div className="w-full flex items-center justify-center p-3">
+            <svg viewBox="0 0 740 500" className="w-full max-w-3xl h-auto select-none">
+              <defs>
+                <pattern id="radarGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="40" y2="0" stroke="rgba(56, 189, 248, 0.05)" strokeWidth="1" />
+                  <line x1="0" y1="0" x2="0" y2="40" stroke="rgba(56, 189, 248, 0.05)" strokeWidth="1" />
+                </pattern>
+              </defs>
+              <rect width="740" height="500" fill="url(#radarGrid)" />
 
-            {/* Shoreline Glow Filter */}
-            <filter id="coastalGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
+              {/* Concentric rings */}
+              <circle cx="245" cy="435" r="120" fill="none" stroke="rgba(56, 189, 248, 0.08)" strokeWidth="1" strokeDasharray="3 3" />
+              <circle cx="245" cy="435" r="240" fill="none" stroke="rgba(56, 189, 248, 0.06)" strokeWidth="1" strokeDasharray="3 3" />
 
-            {/* Hurricane eye pulse marker */}
-            <radialGradient id="stormGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ef4444" stopOpacity="0.95" />
-              <stop offset="40%" stopColor="#f59e0b" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
-            </radialGradient>
+              {/* Coordinates Grid */}
+              <line x1="60" y1="120" x2="700" y2="120" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+              <text x="690" y="115" fill="rgba(255,255,255,0.3)" fontSize="10" className="mono">30.0°N</text>
+              <line x1="60" y1="280" x2="700" y2="280" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+              <text x="690" y="275" fill="rgba(255,255,255,0.3)" fontSize="10" className="mono">29.0°N</text>
 
-            {/* High-Risk County Alert Pulse */}
-            <radialGradient id="highRiskAura" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ef4444" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
-            </radialGradient>
-          </defs>
+              {counties.map((c) => {
+                const geo = COUNTY_GEOGRAPHY[c.fips];
+                const isSelected = c.fips === selectedFips;
+                const style = getRiskColors(c.fips, isSelected);
 
-          {/* Background Technical Grid Mesh */}
-          <pattern id="radarGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="0" x2="40" y2="0" stroke="rgba(56, 189, 248, 0.04)" strokeWidth="1" />
-            <line x1="0" y1="0" x2="0" y2="40" stroke="rgba(56, 189, 248, 0.04)" strokeWidth="1" />
-          </pattern>
-          <rect width="740" height="500" fill="url(#radarGrid)" />
-
-          {/* Radar Concentric Distance Rings from Landfall Point (245, 435) */}
-          <circle cx="245" cy="435" r="120" fill="none" stroke="rgba(56, 189, 248, 0.06)" strokeWidth="1" strokeDasharray="3 3" />
-          <circle cx="245" cy="435" r="240" fill="none" stroke="rgba(56, 189, 248, 0.05)" strokeWidth="1" strokeDasharray="3 3" />
-          <circle cx="245" cy="435" r="360" fill="none" stroke="rgba(56, 189, 248, 0.03)" strokeWidth="1" strokeDasharray="3 3" />
-          <text x="365" y="445" fill="rgba(56, 189, 248, 0.3)" fontSize="9" className="mono">50 mi</text>
-          <text x="485" y="445" fill="rgba(56, 189, 248, 0.25)" fontSize="9" className="mono">100 mi</text>
-
-          {/* Latitude & Longitude Reference Grid Lines */}
-          <line x1="60" y1="120" x2="700" y2="120" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
-          <text x="690" y="115" fill="rgba(255,255,255,0.3)" fontSize="10" className="mono">30.0°N</text>
-
-          <line x1="60" y1="280" x2="700" y2="280" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
-          <text x="690" y="275" fill="rgba(255,255,255,0.3)" fontSize="10" className="mono">29.0°N</text>
-
-          <line x1="230" y1="40" x2="230" y2="470" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
-          <text x="235" y="485" fill="rgba(255,255,255,0.3)" fontSize="10" className="mono">96.0°W</text>
-
-          <line x1="430" y1="40" x2="430" y2="470" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
-          <text x="435" y="485" fill="rgba(255,255,255,0.3)" fontSize="10" className="mono">95.0°W</text>
-
-          {/* Gulf of Mexico Coastline & Bathymetry */}
-          <path
-            d="M 50,470 Q 180,460 250,440 T 400,370 T 520,330 T 700,260 L 700,500 L 50,500 Z"
-            fill="url(#oceanGrad)"
-            stroke="rgba(56, 189, 248, 0.45)"
-            strokeWidth="2"
-            filter="url(#coastalGlow)"
-          />
-          <text x="560" y="440" fill="rgba(56, 189, 248, 0.55)" fontSize="12" className="mono font-bold tracking-widest">
-            GULF OF MEXICO
-          </text>
-
-          {/* Hurricane Beryl Observed Landfall Track */}
-          <path
-            d="M 180,500 Q 230,470 245,435 T 330,360 T 430,210"
-            fill="none"
-            stroke="rgba(239, 68, 68, 0.75)"
-            strokeWidth="2.5"
-            strokeDasharray="6 4"
-          />
-          
-          {/* Animated Landfall Center near Matagorda Bay */}
-          <circle cx="245" cy="435" r="28" fill="url(#stormGlow)" className="animate-pulse" />
-          <circle cx="245" cy="435" r="14" fill="none" stroke="#ef4444" strokeWidth="1.5" />
-          <circle cx="245" cy="435" r="4" fill="#ffffff" />
-          <g transform="translate(255, 435)">
-            <rect x="0" y="5" width="135" height="18" rx="4" fill="rgba(15, 23, 42, 0.85)" stroke="#ef4444" strokeWidth="0.8" />
-            <text x="6" y="18" fill="#fca5a5" fontSize="10" className="mono font-bold">
-              Landfall: Cat 1 (80mph)
-            </text>
-          </g>
-
-          {/* Compass Rose / North Indicator */}
-          <g transform="translate(680, 50)" className="opacity-70 pointer-events-none">
-            <circle cx="0" cy="0" r="16" fill="rgba(15, 23, 42, 0.6)" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
-            <polygon points="0,-12 4,0 0,-3 -4,0" fill="#38bdf8" />
-            <polygon points="0,12 4,0 0,3 -4,0" fill="#64748b" />
-            <text x="0" y="-15" textAnchor="middle" fill="#38bdf8" fontSize="9" className="mono font-bold">N</text>
-          </g>
-
-          {/* Counties Shapes */}
-          {counties.map((c) => {
-            const shape = COUNTY_SHAPES[c.fips];
-            if (!shape) return null;
-            const isSelected = selectedFips === c.fips;
-            const isHovered = hoveredFips === c.fips;
-            const style = getCountyStyle(c.fips, isSelected);
-            const forecast = forecasts[c.fips];
-            const isHigh = forecast?.risk_band === 'high';
-
-            return (
-              <g
-                key={c.fips}
-                onClick={() => onSelectCounty(c.fips)}
-                onMouseEnter={() => setHoveredFips(c.fips)}
-                onMouseLeave={() => setHoveredFips(null)}
-                className="cursor-pointer transition-all duration-200"
-              >
-                {/* High-Risk County Ambient Glow */}
-                {isHigh && (
-                  <circle
-                    cx={shape.labelX}
-                    cy={shape.labelY}
-                    r="45"
-                    fill="url(#highRiskAura)"
-                    pointerEvents="none"
-                  />
-                )}
-
-                {/* County Polygon Boundary */}
-                <path
-                  d={shape.path}
-                  fill={style.fill}
-                  stroke={isSelected ? '#38bdf8' : isHovered ? '#ffffff' : style.stroke}
-                  strokeWidth={isSelected ? '2.5' : isHovered ? '2' : '1.2'}
-                  style={{
-                    filter: isSelected
-                      ? 'drop-shadow(0 0 12px rgba(56, 189, 248, 0.65))'
-                      : isHovered
-                      ? 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.3))'
-                      : undefined,
-                    transition: 'all 0.2s ease',
-                  }}
-                />
-
-                {/* County Name Label */}
-                <text
-                  x={shape.labelX}
-                  y={shape.labelY - 6}
-                  textAnchor="middle"
-                  fill="#ffffff"
-                  fontSize="12"
-                  fontWeight="700"
-                  letterSpacing="0.02em"
-                  pointerEvents="none"
-                  style={{ textShadow: '0 1px 4px rgba(0,0,0,0.8)' }}
-                >
-                  {c.name}
-                </text>
-
-                {/* Outage Probability Pill Badge */}
-                <g transform={`translate(${shape.labelX - 32}, ${shape.labelY + 2})`}>
-                  <rect
-                    width="64"
-                    height="16"
-                    rx="8"
-                    fill={style.badgeBg}
-                    stroke={style.badgeBorder}
-                    strokeWidth="0.8"
-                    pointerEvents="none"
-                  />
-                  <text
-                    x="32"
-                    y="11.5"
-                    textAnchor="middle"
-                    fill={style.textFill}
-                    fontSize="10"
-                    className="mono font-bold"
-                    pointerEvents="none"
+                return (
+                  <g
+                    key={c.fips}
+                    onClick={() => onSelectCounty(c.fips)}
+                    className="cursor-pointer transition-all duration-200"
                   >
-                    {forecast?.prediction_status === 'ongoing_episode'
-                      ? 'ACTIVE'
-                      : forecast?.probability !== null && forecast?.probability !== undefined
-                      ? `${(forecast.probability * 100).toFixed(1)}%`
-                      : 'N/A'}
-                  </text>
-                </g>
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Hover Tooltip Box */}
-        {hoveredCounty && (
-          <div className="absolute top-4 left-4 pointer-events-none glass-panel p-3.5 bg-slate-900/95 border border-sky-500/40 rounded-xl shadow-2xl z-20 min-w-[230px] backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <span className="font-extrabold text-sm text-white">{hoveredCounty.name} County</span>
-              <span className="text-[10px] mono text-sky-400 bg-sky-950/80 px-1.5 py-0.5 rounded border border-sky-800/60">
-                FIPS {hoveredCounty.fips}
-              </span>
-            </div>
-            <div className="text-[11px] text-slate-300 mt-1">
-              Active Meters: <span className="font-semibold text-white">{hoveredCounty.customers.toLocaleString()}</span>
-            </div>
-            <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
-              <span className="text-slate-400">Predicted Outage Risk:</span>
-              {hoveredForecast?.prediction_status === 'ongoing_episode' ? (
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold badge-ongoing">
-                  ONGOING OUTAGE
-                </span>
-              ) : hoveredForecast?.probability !== null && hoveredForecast?.probability !== undefined ? (
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold mono badge-${hoveredForecast.risk_band || 'low'}`}>
-                  {(hoveredForecast.probability * 100).toFixed(1)}% ({hoveredForecast.risk_band?.toUpperCase()})
-                </span>
-              ) : (
-                <span className="text-slate-500 mono">N/A</span>
-              )}
-            </div>
+                    <circle
+                      cx={(c.lon + 96.5) * 450}
+                      cy={(30.6 - c.lat) * 400}
+                      r={isSelected ? 42 : 36}
+                      fill={style.fill}
+                      fillOpacity={isSelected ? 0.6 : 0.35}
+                      stroke={style.stroke}
+                      strokeWidth={isSelected ? 3 : 1.5}
+                    />
+                    <text
+                      x={(c.lon + 96.5) * 450}
+                      y={(30.6 - c.lat) * 400 - 8}
+                      textAnchor="middle"
+                      fill="#fff"
+                      fontSize="12"
+                      fontWeight="bold"
+                    >
+                      {c.name}
+                    </text>
+                    <text
+                      x={(c.lon + 96.5) * 450}
+                      y={(30.6 - c.lat) * 400 + 8}
+                      textAnchor="middle"
+                      fill={style.stroke}
+                      fontSize="11"
+                      className="mono"
+                      fontWeight="bold"
+                    >
+                      {style.text}
+                    </text>
+                    <text
+                      x={(c.lon + 96.5) * 450}
+                      y={(30.6 - c.lat) * 400 + 20}
+                      textAnchor="middle"
+                      fill="#94a3b8"
+                      fontSize="9"
+                      className="mono"
+                    >
+                      {geo?.elevationFt}ft • {c.lat.toFixed(1)}°N
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
           </div>
         )}
-      </div>
 
-      <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-        <span>Click a county polygon to update TreeSHAP feature attributions</span>
-        <span className="mono">Projection: NAD83 Texas South Central (EPSG:2278)</span>
+        {/* Floating Geographic HUD Inspector (Top Left of Map) */}
+        <div className="absolute top-3 left-3 z-[400] bg-slate-950/85 backdrop-blur-md border border-white/[0.12] rounded-xl p-3 shadow-2xl max-w-xs flex flex-col gap-1.5 text-xs pointer-events-none">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-extrabold text-white text-sm">{selectedCounty.name} County</span>
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-950/70 text-sky-300 border border-sky-800/40">
+              FIPS {selectedCounty.fips}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] mono text-slate-300 pt-1 border-t border-white/10">
+            <div>
+              <span className="text-slate-500">Latitude:</span> {selectedCounty.lat.toFixed(3)}°N
+            </div>
+            <div>
+              <span className="text-slate-500">Longitude:</span> {Math.abs(selectedCounty.lon).toFixed(3)}°W
+            </div>
+            <div>
+              <span className="text-slate-500">Elevation:</span>{' '}
+              <span className="text-emerald-400 font-bold">{selectedGeo.elevationFt} ft</span> MSL
+            </div>
+            <div>
+              <span className="text-slate-500">Zone:</span> {selectedGeo.coastal ? 'Coastal Surge' : 'Inland'}
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-400 italic pt-1 border-t border-white/10">
+            {selectedGeo.terrain}
+          </div>
+        </div>
+
+        {/* Floating Legend (Bottom Left of Map) */}
+        <div className="absolute bottom-3 left-3 z-[400] bg-slate-950/85 backdrop-blur-md border border-white/[0.12] rounded-xl px-3 py-2 shadow-2xl flex items-center gap-3 text-xs font-mono text-slate-300 pointer-events-none">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> &lt;15% Low
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> 15–40% Watch
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> ≥40% High
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-purple-500" /> Blackout
+          </span>
+        </div>
       </div>
     </div>
   );

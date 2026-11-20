@@ -419,6 +419,7 @@ export const App: React.FC = () => {
                   forecasts={forecasts}
                   selectedFips={selectedFips}
                   onSelectCounty={setSelectedFips}
+                  dataSourceMode={dataSourceMode}
                 />
               </div>
               <div className="lg:col-span-5">
@@ -433,6 +434,7 @@ export const App: React.FC = () => {
             <CountyTimeline
               county={selectedCounty}
               forecast={selectedForecast}
+              dataSourceMode={dataSourceMode}
             />
           </>
         ) : (

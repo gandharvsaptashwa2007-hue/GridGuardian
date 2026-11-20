@@ -23,6 +23,8 @@ import { ReplayControls } from './components/ReplayControls';
 import { ResearchDashboard } from './components/ResearchDashboard';
 import { CountyTimeline } from './components/CountyTimeline';
 import { OnboardingTour, TourStep } from './components/OnboardingTour';
+import { AlertBanner, AlertNotificationItem } from './components/AlertBanner';
+import { soundManager } from './utils/soundManager';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'operations' | 'research'>('operations');
@@ -36,6 +38,9 @@ export const App: React.FC = () => {
   const [stressBenchmark, setStressBenchmark] = useState<StressBenchmarkReport | null>(null);
   const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
   const [dataSourceMode, setDataSourceMode] = useState<'beryl_replay' | 'live_noaa'>('beryl_replay');
+  const [isMuted, setIsMuted] = useState<boolean>(() => soundManager.getMuted());
+  const [currentAlert, setCurrentAlert] = useState<AlertNotificationItem | null>(null);
+  const previousAlertLevelRef = React.useRef<'none' | 'watch' | 'high'>('none');
 
   const activeRunId = dataSourceMode === 'live_noaa' ? 'live_noaa_feed' : `beryl_replay_${selectedScenario}`;
 
@@ -128,6 +133,39 @@ export const App: React.FC = () => {
     loadInitialData();
   }, []);
 
+  // Listen for manual Test Alarm triggers from Navbar or examiner buttons
+  useEffect(() => {
+    const handleTestAlarm = (e: any) => {
+      const type = e.detail?.type || 'soft';
+      if (type === 'serious') {
+        soundManager.playSeriousAlarm();
+        setCurrentAlert({
+          id: `test_serious_${Date.now()}`,
+          level: 'high',
+          title: '🚨 MANUAL TEST: CRITICAL RED ALARM',
+          message: 'Audible test of Category 1 storm failure alert. Serious alarm siren active.',
+          counties: ['Harris County (Houston)', 'Galveston County', 'Brazoria County'],
+          timestamp: new Date().toISOString(),
+          probability: 0.88,
+        });
+      } else {
+        soundManager.playSoftAlarm();
+        setCurrentAlert({
+          id: `test_soft_${Date.now()}`,
+          level: 'watch',
+          title: '🔔 MANUAL TEST: ELEVATED WATCH ALARM',
+          message: 'Audible test of approaching squall line notification. Soft chime alarm active.',
+          counties: ['Galveston County', 'Matagorda County'],
+          timestamp: new Date().toISOString(),
+          probability: 0.28,
+        });
+      }
+    };
+
+    window.addEventListener('gridguardian:test_alarm', handleTestAlarm);
+    return () => window.removeEventListener('gridguardian:test_alarm', handleTestAlarm);
+  }, []);
+
   // Fetch forecast snapshots for the current replay state
   const loadForecastsForTime = useCallback(async (targetTime?: string) => {
     try {
@@ -136,14 +174,76 @@ export const App: React.FC = () => {
         targetTime || replayState?.current_replay_time
       );
       const dict: Record<string, PredictionPayload> = {};
+      const highCounties: string[] = [];
+      const watchCounties: string[] = [];
+      let maxProb = 0;
+
       preds.forEach((p) => {
         dict[p.county_fips] = p;
+        const cName = counties.find((c) => c.fips === p.county_fips)?.name || p.county_fips;
+        if (p.probability && p.probability > maxProb) {
+          maxProb = p.probability;
+        }
+
+        if (p.risk_band === 'high' || p.prediction_status === 'ongoing_episode' || (p.probability && p.probability >= 0.40)) {
+          highCounties.push(cName);
+        } else if (p.risk_band === 'watch' || (p.probability && p.probability >= 0.15)) {
+          watchCounties.push(cName);
+        }
       });
       setForecasts(dict);
+
+      // Determine highest active alert level
+      let currentLevel: 'none' | 'watch' | 'high' = 'none';
+      if (highCounties.length > 0) {
+        currentLevel = 'high';
+      } else if (watchCounties.length > 0) {
+        currentLevel = 'watch';
+      }
+
+      // Check for alert state transition or initial alert arrival
+      if (currentLevel !== 'none') {
+        const isEscalation =
+          previousAlertLevelRef.current !== currentLevel ||
+          (currentLevel === 'high' && highCounties.length !== (currentAlert?.counties?.length || 0));
+
+        if (isEscalation) {
+          if (currentLevel === 'high') {
+            soundManager.playSeriousAlarm();
+            setCurrentAlert({
+              id: `alert_high_${Date.now()}`,
+              level: 'high',
+              title: `CRITICAL GRID OUTAGE RISK (${(maxProb * 100).toFixed(0)}%)`,
+              message: `Severe line tripping and storm damage predicted across ${highCounties.length} counties. Immediate prepositioning advised.`,
+              counties: highCounties,
+              timestamp: targetTime || new Date().toISOString(),
+              probability: maxProb,
+            });
+          } else {
+            soundManager.playSoftAlarm();
+            setCurrentAlert({
+              id: `alert_watch_${Date.now()}`,
+              level: 'watch',
+              title: `Elevated Storm Watch (${(maxProb * 100).toFixed(0)}%)`,
+              message: `Squall lines and barometric drops detected. Watch status issued across ${watchCounties.length} counties.`,
+              counties: watchCounties,
+              timestamp: targetTime || new Date().toISOString(),
+              probability: maxProb,
+            });
+          }
+        }
+      } else {
+        // Returned to normal conditions
+        if (previousAlertLevelRef.current !== 'none') {
+          soundManager.stopAll();
+          setCurrentAlert(null);
+        }
+      }
+      previousAlertLevelRef.current = currentLevel;
     } catch (err) {
       console.warn('Failed to fetch forecasts:', err);
     }
-  }, [activeRunId, replayState?.current_replay_time]);
+  }, [activeRunId, replayState?.current_replay_time, counties, currentAlert?.counties?.length]);
 
   useEffect(() => {
     loadForecastsForTime();
@@ -272,6 +372,27 @@ export const App: React.FC = () => {
         dataSourceMode={dataSourceMode}
         onToggleMode={(newMode) => {
           setDataSourceMode(newMode);
+        }}
+        isMuted={isMuted}
+        onToggleMute={() => {
+          const next = !isMuted;
+          setIsMuted(next);
+          soundManager.setMuted(next);
+        }}
+      />
+
+      {/* Floating Audio Alert Banner Notification */}
+      <AlertBanner
+        currentAlert={currentAlert}
+        onDismiss={() => {
+          soundManager.stopAll();
+          setCurrentAlert(null);
+        }}
+        isMuted={isMuted}
+        onToggleMute={() => {
+          const next = !isMuted;
+          setIsMuted(next);
+          soundManager.setMuted(next);
         }}
       />
 

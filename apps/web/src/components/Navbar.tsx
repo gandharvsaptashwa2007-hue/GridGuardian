@@ -6,6 +6,8 @@ interface NavbarProps {
   onStartTour: () => void;
   dataSourceMode: 'beryl_replay' | 'live_noaa';
   onToggleMode: (mode: 'beryl_replay' | 'live_noaa') => void;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -14,6 +16,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onStartTour,
   dataSourceMode,
   onToggleMode,
+  isMuted = false,
+  onToggleMute,
 }) => {
   return (
     <header className="border-b border-white/[0.08] bg-slate-950/90 backdrop-blur-md sticky top-0 z-50 px-6 py-3">
@@ -126,6 +130,66 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="text-amber-400">✦</span>
             <span>Tour</span>
           </button>
+
+          {/* Sound Alarm Toggle Button */}
+          {onToggleMute && (
+            <button
+              onClick={onToggleMute}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-semibold transition-all ${
+                isMuted
+                  ? 'bg-slate-900/80 text-slate-500 border-slate-700 hover:text-slate-300'
+                  : 'bg-emerald-950/40 text-emerald-400 border-emerald-500/40 hover:bg-emerald-900/40'
+              }`}
+              title={isMuted ? 'Alarms Muted (Click to Unmute)' : 'Alarms Active (Click to Mute)'}
+            >
+              {isMuted ? (
+                <>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                    <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6" />
+                    <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23" />
+                  </svg>
+                  <span>Muted</span>
+                </>
+              ) : (
+                <>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  </svg>
+                  <span>Alarm On</span>
+                </>
+              )}
+            </button>
+          )}
+
+          {/* Sound Alarm Quick Test Buttons */}
+          <div className="hidden lg:flex items-center gap-1 border-l border-slate-800 pl-2">
+            <button
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  const event = new CustomEvent('gridguardian:test_alarm', { detail: { type: 'soft' } });
+                  window.dispatchEvent(event);
+                }
+              }}
+              className="px-2 py-1 rounded bg-amber-950/40 hover:bg-amber-900/60 text-amber-300 border border-amber-600/30 text-[11px] font-medium transition-all"
+              title="Test Soft Alarm (Yellow Watch)"
+            >
+              🔔 Test Soft
+            </button>
+            <button
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  const event = new CustomEvent('gridguardian:test_alarm', { detail: { type: 'serious' } });
+                  window.dispatchEvent(event);
+                }
+              }}
+              className="px-2 py-1 rounded bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 border border-rose-600/40 text-[11px] font-medium transition-all"
+              title="Test Serious Alarm (Red Critical)"
+            >
+              🚨 Test Serious
+            </button>
+          </div>
 
           <a
             href="/video.html"

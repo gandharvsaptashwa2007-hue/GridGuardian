@@ -201,8 +201,8 @@ export const App: React.FC = () => {
         currentLevel = 'watch';
       }
 
-      // Check for alert state transition or initial alert arrival
-      if (currentLevel !== 'none') {
+      // Check for alert state transition or initial alert arrival (only if not permanently silenced)
+      if (currentLevel !== 'none' && !soundManager.isSilenced()) {
         const isEscalation =
           previousAlertLevelRef.current !== currentLevel ||
           (currentLevel === 'high' && highCounties.length !== (currentAlert?.counties?.length || 0));
@@ -381,26 +381,28 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Floating Audio Alert Banner Notification */}
-      <AlertBanner
-        currentAlert={currentAlert}
-        onDismiss={() => {
-          const count = soundManager.registerDismissal();
-          if (count >= 2) {
-            setIsMuted(true);
-          }
-          setCurrentAlert(null);
-        }}
-        isMuted={isMuted}
-        onToggleMute={() => {
-          const next = !isMuted;
-          setIsMuted(next);
-          soundManager.setMuted(next);
-          if (!next) {
-            soundManager.resetDismissals();
-          }
-        }}
-      />
+      {/* Floating Audio Alert Banner Notification: Strictly suppressed on Benchmarks tab */}
+      {activeTab === 'operations' && !soundManager.isSilenced() && (
+        <AlertBanner
+          currentAlert={currentAlert}
+          onDismiss={() => {
+            const count = soundManager.registerDismissal();
+            if (count >= 2) {
+              setIsMuted(true);
+            }
+            setCurrentAlert(null);
+          }}
+          isMuted={isMuted}
+          onToggleMute={() => {
+            const next = !isMuted;
+            setIsMuted(next);
+            soundManager.setMuted(next);
+            if (!next) {
+              soundManager.resetDismissals();
+            }
+          }}
+        />
+      )}
 
       <main className="max-w-7xl mx-auto w-full p-6 flex flex-col gap-6 flex-1">
         {activeTab === 'operations' ? (

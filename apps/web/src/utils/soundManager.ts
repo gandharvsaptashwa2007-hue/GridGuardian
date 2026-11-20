@@ -53,11 +53,15 @@ class SoundManager {
     this.userDismissedCount += 1;
     this.stopAll();
     if (this.userDismissedCount >= 2) {
-      // Enforce permanent silence after two turn-off attempts
+      // Enforce permanent silence and global banner suppress after two turn-off attempts
       this.isPermanentlySilenced = true;
       this.setMuted(true);
     }
     return this.userDismissedCount;
+  }
+
+  public isSilenced(): boolean {
+    return this.isPermanentlySilenced;
   }
 
   public resetDismissals() {

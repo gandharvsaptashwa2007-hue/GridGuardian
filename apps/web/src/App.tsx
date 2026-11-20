@@ -385,7 +385,10 @@ export const App: React.FC = () => {
       <AlertBanner
         currentAlert={currentAlert}
         onDismiss={() => {
-          soundManager.stopAll();
+          const count = soundManager.registerDismissal();
+          if (count >= 2) {
+            setIsMuted(true);
+          }
           setCurrentAlert(null);
         }}
         isMuted={isMuted}
@@ -393,6 +396,9 @@ export const App: React.FC = () => {
           const next = !isMuted;
           setIsMuted(next);
           soundManager.setMuted(next);
+          if (!next) {
+            soundManager.resetDismissals();
+          }
         }}
       />
 

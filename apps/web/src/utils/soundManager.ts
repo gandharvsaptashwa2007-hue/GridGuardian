@@ -1,9 +1,11 @@
-// Audio Alert Manager with HTML5 Web Audio and fallback audio synthesis
+// Audio Alert Manager with strict dismissal lock and HTML5 Web Audio fallback
 class SoundManager {
   private softAudio: HTMLAudioElement | null = null;
   private seriousAudio: HTMLAudioElement | null = null;
   private isMuted: boolean = false;
   private audioCtx: AudioContext | null = null;
+  private userDismissedCount: number = 0;
+  private isPermanentlySilenced: boolean = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -31,7 +33,7 @@ class SoundManager {
   }
 
   public getMuted(): boolean {
-    return this.isMuted;
+    return this.isMuted || this.isPermanentlySilenced;
   }
 
   public setMuted(muted: boolean) {
@@ -46,6 +48,23 @@ class SoundManager {
     }
   }
 
+  // Called when user clicks dismiss (x) or stop button
+  public registerDismissal(): number {
+    this.userDismissedCount += 1;
+    this.stopAll();
+    if (this.userDismissedCount >= 2) {
+      // Enforce permanent silence after two turn-off attempts
+      this.isPermanentlySilenced = true;
+      this.setMuted(true);
+    }
+    return this.userDismissedCount;
+  }
+
+  public resetDismissals() {
+    this.userDismissedCount = 0;
+    this.isPermanentlySilenced = false;
+  }
+
   public stopAll() {
     try {
       if (this.softAudio) {
@@ -56,6 +75,9 @@ class SoundManager {
         this.seriousAudio.pause();
         this.seriousAudio.currentTime = 0;
       }
+      if (this.audioCtx && this.audioCtx.state === 'running') {
+        this.audioCtx.suspend();
+      }
     } catch (e) {
       // ignore
     }
@@ -63,6 +85,7 @@ class SoundManager {
 
   // Synthesize a reliable tone in case browser audio element policies block the file
   private playFallbackTone(type: 'soft' | 'serious') {
+    if (this.isMuted || this.isPermanentlySilenced) return;
     try {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioContextClass) return;
@@ -79,7 +102,6 @@ class SoundManager {
       gain.connect(this.audioCtx.destination);
 
       if (type === 'soft') {
-        // Soft double chime (A4 -> C#5)
         osc.type = 'sine';
         osc.frequency.setValueAtTime(440, this.audioCtx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(554.37, this.audioCtx.currentTime + 0.15);
@@ -88,7 +110,6 @@ class SoundManager {
         osc.start();
         osc.stop(this.audioCtx.currentTime + 0.45);
       } else {
-        // Serious pulsed alarm (sawtooth siren 800Hz -> 400Hz)
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(880, this.audioCtx.currentTime);
         osc.frequency.linearRampToValueAtTime(440, this.audioCtx.currentTime + 0.3);
@@ -104,7 +125,7 @@ class SoundManager {
   }
 
   public playSoftAlarm() {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isPermanentlySilenced) return;
     try {
       if (this.softAudio) {
         this.softAudio.currentTime = 0;
@@ -124,7 +145,7 @@ class SoundManager {
   }
 
   public playSeriousAlarm() {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isPermanentlySilenced) return;
     try {
       if (this.seriousAudio) {
         this.seriousAudio.currentTime = 0;

@@ -532,7 +532,7 @@ export async function fetchForecasts(runId?: string, asOf?: string, fips?: strin
 
 export function generateDynamicBerylForecasts(asOfStr?: string): PredictionPayload[] {
   const baseTime = new Date('2024-07-06T00:00:00Z').getTime();
-  const currentTime = asOfStr ? new Date(asOfStr).getTime() : new Date('2024-07-08T12:00:00Z').getTime();
+  const currentTime = asOfStr ? new Date(asOfStr).getTime() : new Date('2024-07-06T00:00:00Z').getTime();
   const hoursElapsed = Math.max(0, Math.min(72, (currentTime - baseTime) / 3600000));
 
   return FALLBACK_COUNTIES.map((c) => {
@@ -575,7 +575,7 @@ export function generateDynamicBerylForecasts(asOfStr?: string): PredictionPaylo
       riskBand = 'high';
     }
 
-    const currentIso = asOfStr || '2024-07-08T12:00:00Z';
+    const currentIso = asOfStr || '2024-07-06T00:00:00Z';
     const validUntil = new Date(new Date(currentIso).getTime() + 3 * 3600000).toISOString();
 
     return {

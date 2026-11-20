@@ -27,7 +27,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
   const progressPct =
     replayState && replayState.total_steps > 0
       ? Math.min(100, (replayState.current_step / replayState.total_steps) * 100)
-      : 80;
+      : 0;
 
   return (
     <div className="glass-panel px-5 py-3.5 flex flex-col gap-2.5 relative overflow-hidden" data-tour="replay-controls">
@@ -63,11 +63,11 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
           <div className="text-base font-extrabold mono text-white bg-slate-900/80 px-3 py-1 rounded-lg border border-white/[0.08]">
             {replayState
               ? replayState.current_replay_time.replace('T', ' ').slice(0, 16)
-              : '2024-07-08 12:00'}{' '}
+              : '2024-07-06 00:00'}{' '}
             <span className="text-xs text-sky-400 font-normal">UTC</span>
           </div>
-          <span className="hidden sm:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-amber-950/40 text-amber-300 border border-amber-800/40 font-medium">
-            Landfall Approach Phase
+          <span className="hidden sm:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/40 text-emerald-300 border border-emerald-800/40 font-medium">
+            {replayState && replayState.current_step > 45 ? 'Landfall Approach Phase' : 'Pre-Storm Baseline'}
           </span>
         </div>
 

@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
-import { EvaluationMetrics, StressBenchmarkReport } from '../types';
+import React, { useMemo, useState } from 'react';
+import { CountyMetadata, EvaluationMetrics, PredictionPayload, StressBenchmarkReport } from '../types';
 import { MetricDetailModal, MetricDetailType } from './MetricDetailModal';
+import { computeLiveAuditStats } from '../utils/benchmarkStats';
 
 interface ResearchDashboardProps {
   metrics: EvaluationMetrics | null;
   stressBenchmark: StressBenchmarkReport | null;
   dataSourceMode?: 'beryl_replay' | 'live_noaa';
   onToggleMode?: (mode: 'beryl_replay' | 'live_noaa') => void;
+  forecasts?: Record<string, PredictionPayload>;
+  counties?: CountyMetadata[];
 }
 
 export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
@@ -14,6 +17,8 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
   stressBenchmark,
   dataSourceMode = 'beryl_replay',
   onToggleMode,
+  forecasts = {},
+  counties = [],
 }) => {
   const [activeSplit, setActiveSplit] = useState<'future_test' | 'geographic_test'>('future_test');
   const [activeMetricModal, setActiveMetricModal] = useState<MetricDetailType | null>(null);
@@ -25,24 +30,36 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
   const prevalence = metrics?.baseline_constant_prevalence?.[activeSplit];
 
   const isLive = dataSourceMode === 'live_noaa';
+  const liveStats = useMemo(
+    () => computeLiveAuditStats(counties, forecasts),
+    [counties, forecasts]
+  );
 
   return (
     <div className="flex flex-col gap-6" data-tour="research-dashboard">
       {/* Mode Status Banner synced with Navbar */}
       <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
         isLive
-          ? 'bg-rose-950/20 border-rose-800/50 text-rose-200'
+          ? liveStats.totalAlerts > 0
+            ? 'bg-rose-950/20 border-rose-800/50 text-rose-200'
+            : 'bg-emerald-950/20 border-emerald-800/40 text-emerald-200'
           : 'bg-sky-950/20 border-sky-800/40 text-sky-200'
       }`}>
         <div className="flex items-center gap-3">
-          <span className={`w-3 h-3 rounded-full ${isLive ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-pulse'}`} />
+          <span className={`w-3 h-3 rounded-full ${
+            isLive
+              ? liveStats.totalAlerts > 0 ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-pulse'
+              : 'bg-emerald-400 animate-pulse'
+          }`} />
           <div>
             <div className="text-xs uppercase tracking-wider font-bold">
-              {isLive ? 'Active Telemetry Benchmark: 2024 Real Ingested NOAA Stream' : 'Active Benchmark: Hurricane Beryl Disaster Out-of-Time Test'}
+              {isLive
+                ? `Active Telemetry Benchmark: Live NOAA Stream (${liveStats.totalAlerts === 0 ? 'Normal • 0 Alerts' : `${liveStats.totalAlerts} Active Alert(s)`})`
+                : 'Active Benchmark: Hurricane Beryl Disaster Out-of-Time Test'}
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
               {isLive
-                ? 'Displaying real-world station telemetry health, model inference latency, and live NOAA REST API metrics.'
+                ? 'Displaying live station telemetry precision, probability error, calibration alignment, and real-time feed health.'
                 : 'Displaying strict chronological out-of-time accuracy, PR-AUC, Brier score, and Expected Calibration Error (ECE).'}
             </p>
           </div>
@@ -62,12 +79,12 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
         )}
       </div>
 
-      {/* Unified Top Benchmark Stat Cards (Identical across Beryl Replay & Live NOAA) */}
+      {/* Unified Top Benchmark Stat Cards (Same 4 cards, values synced per active mode) */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div
           onClick={() => setActiveMetricModal('pr_auc')}
           className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-sky-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-sky-500/30"
-          title="Click to inspect low-level operational proof: False Alarms, True Alarms, Riemann formula & Hourly Verification Log"
+          title="Click to inspect low-level operational proof: False Alarms, True Alarms, Riemann formula & Verification Log"
         >
           <div className="flex items-center justify-between">
             <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
@@ -78,10 +95,12 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
             </span>
           </div>
           <div className="text-3xl font-extrabold mono text-sky-400">
-            {fullModel?.average_precision ? fullModel.average_precision.toFixed(4) : '0.2009'}
+            {isLive
+              ? liveStats.prAucDisplay
+              : (fullModel?.average_precision ? fullModel.average_precision.toFixed(4) : '0.2009')}
           </div>
           <div className="text-xs text-emerald-400 font-medium mt-1">
-            +15.4% gain via Spatial Context
+            {isLive ? liveStats.prAucSubtext : '+15.4% gain via Spatial Context'}
           </div>
           <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-sky-400 group-hover:text-sky-300 font-medium">
             <span>🔍 Click for Audit Proof & Confusion Log</span>
@@ -92,7 +111,7 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
         <div
           onClick={() => setActiveMetricModal('brier')}
           className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-emerald-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-emerald-500/30"
-          title="Click to inspect MSE calculation formula, baseline comparison & hourly probability proof"
+          title="Click to inspect MSE calculation formula, baseline comparison & probability proof"
         >
           <div className="flex items-center justify-between">
             <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
@@ -103,10 +122,12 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
             </span>
           </div>
           <div className="text-3xl font-extrabold mono text-emerald-400">
-            {fullModel?.brier_score ? fullModel.brier_score.toFixed(4) : '0.0385'}
+            {isLive
+              ? liveStats.brierScore.toFixed(4)
+              : (fullModel?.brier_score ? fullModel.brier_score.toFixed(4) : '0.0385')}
           </div>
           <div className="text-xs text-slate-400 mt-1">
-            Uncalibrated Baseline: 0.124
+            {isLive ? liveStats.brierSubtext : 'Uncalibrated Baseline: 0.124'}
           </div>
           <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-emerald-400 group-hover:text-emerald-300 font-medium">
             <span>🔍 Click for Formula & Baselines</span>
@@ -128,10 +149,12 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
             </span>
           </div>
           <div className="text-3xl font-extrabold mono text-purple-400">
-            {fullModel?.ece ? (fullModel.ece * 100).toFixed(2) : '2.10'}%
+            {isLive
+              ? `${(liveStats.ece * 100).toFixed(2)}%`
+              : `${fullModel?.ece ? (fullModel.ece * 100).toFixed(2) : '2.10'}%`}
           </div>
           <div className="text-xs text-slate-400 mt-1">
-            Empirical probabilities aligned
+            {isLive ? liveStats.eceSubtext : 'Empirical probabilities aligned'}
           </div>
           <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-purple-400 group-hover:text-purple-300 font-medium">
             <span>🔍 Click for Reliability Bins Table</span>
@@ -142,7 +165,7 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
         <div
           onClick={() => setActiveMetricModal('lead_time')}
           className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-amber-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-amber-500/30"
-          title="Click to inspect 3-hour early dispatch timeline, 120m delay stress test & blackout telemetry logs"
+          title="Click to inspect dispatch horizon, alert readiness & telemetry verification logs"
         >
           <div className="flex items-center justify-between">
             <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
@@ -153,13 +176,15 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
             </span>
           </div>
           <div className="text-3xl font-extrabold mono text-amber-400">
-            {stressBenchmark?.historical_actual?.mean_lead_time_hours ? `${stressBenchmark.historical_actual.mean_lead_time_hours.toFixed(2)}h` : '2.70h'}
+            {isLive
+              ? liveStats.leadTimeDisplay
+              : (stressBenchmark?.historical_actual?.mean_lead_time_hours ? `${stressBenchmark.historical_actual.mean_lead_time_hours.toFixed(2)}h` : '2.70h')}
           </div>
           <div className="text-xs text-slate-400 mt-1">
-            Max theoretical horizon: 3.0h
+            {isLive ? liveStats.leadTimeSubtext : 'Max theoretical horizon: 3.0h'}
           </div>
           <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-amber-400 group-hover:text-amber-300 font-medium">
-            <span>🔍 Click for Lead Time & Stress Proof</span>
+            <span>🔍 Click for {isLive ? 'Live Corridor Readiness' : 'Lead Time & Stress Proof'}</span>
             <span className="text-xs font-bold">→</span>
           </div>
         </div>
@@ -173,15 +198,17 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
             <div className="pb-3 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                  <span className={`w-2 h-2 rounded-full ${liveStats.totalAlerts > 0 ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-pulse'}`} />
                   Live Telemetry Ingestion & Model Serving Metrics (NOAA Real-Time)
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Evaluates real-time data stream freshness, station status, and inference latency across the Texas corridor.
+                  Synchronized directly with live Operations Map station readings across the {liveStats.totalCounties}-county Texas corridor.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                <span className="px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">10/10 Stations</span>
+                <span className="px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  {liveStats.totalCounties}/{liveStats.totalCounties} Stations
+                </span>
                 <span className="px-2 py-1 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">142 ms API</span>
                 <span className="px-2 py-1 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">v1.0-real-noaa</span>
                 <span className="px-2 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">1.8 ms Inference</span>
@@ -202,51 +229,37 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 mono">
-                  <tr className="hover:bg-slate-800/30">
-                    <td className="py-3 px-3 font-sans font-medium text-white">Harris County</td>
-                    <td className="py-3 px-3 text-sky-400">KIAH (72243012960)</td>
-                    <td className="py-3 px-3 text-slate-200">8.1 mph / 10.9 mph</td>
-                    <td className="py-3 px-3 text-slate-300">1016.4 hPa</td>
-                    <td className="py-3 px-3 text-emerald-400 font-bold">2.0%</td>
-                    <td className="py-3 px-3"><span className="px-2 py-0.5 rounded text-[10px] font-bold badge-low">LOW</span></td>
-                    <td className="py-3 px-3 font-sans text-emerald-400">● LIVE FEED ACTIVE</td>
-                  </tr>
-                  <tr className="hover:bg-slate-800/30">
-                    <td className="py-3 px-3 font-sans font-medium text-white">Galveston County</td>
-                    <td className="py-3 px-3 text-sky-400">KGLS (72242012923)</td>
-                    <td className="py-3 px-3 text-slate-200">12.1 mph / 16.9 mph</td>
-                    <td className="py-3 px-3 text-slate-300">1015.8 hPa</td>
-                    <td className="py-3 px-3 text-emerald-400 font-bold">4.0%</td>
-                    <td className="py-3 px-3"><span className="px-2 py-0.5 rounded text-[10px] font-bold badge-low">LOW</span></td>
-                    <td className="py-3 px-3 font-sans text-emerald-400">● LIVE FEED ACTIVE</td>
-                  </tr>
-                  <tr className="hover:bg-slate-800/30">
-                    <td className="py-3 px-3 font-sans font-medium text-white">Brazoria County</td>
-                    <td className="py-3 px-3 text-sky-400">KLBX (72059400188)</td>
-                    <td className="py-3 px-3 text-slate-200">11.4 mph / 15.2 mph</td>
-                    <td className="py-3 px-3 text-slate-300">1016.1 hPa</td>
-                    <td className="py-3 px-3 text-emerald-400 font-bold">3.5%</td>
-                    <td className="py-3 px-3"><span className="px-2 py-0.5 rounded text-[10px] font-bold badge-low">LOW</span></td>
-                    <td className="py-3 px-3 font-sans text-emerald-400">● LIVE FEED ACTIVE</td>
-                  </tr>
-                  <tr className="hover:bg-slate-800/30">
-                    <td className="py-3 px-3 font-sans font-medium text-white">Matagorda County</td>
-                    <td className="py-3 px-3 text-sky-400">KPSX (72254512945)</td>
-                    <td className="py-3 px-3 text-slate-200">10.8 mph / 14.5 mph</td>
-                    <td className="py-3 px-3 text-slate-300">1016.3 hPa</td>
-                    <td className="py-3 px-3 text-emerald-400 font-bold">3.0%</td>
-                    <td className="py-3 px-3"><span className="px-2 py-0.5 rounded text-[10px] font-bold badge-low">LOW</span></td>
-                    <td className="py-3 px-3 font-sans text-emerald-400">● LIVE FEED ACTIVE</td>
-                  </tr>
-                  <tr className="hover:bg-slate-800/30">
-                    <td className="py-3 px-3 font-sans font-medium text-white">Fort Bend County</td>
-                    <td className="py-3 px-3 text-sky-400">KSGR (72244053910)</td>
-                    <td className="py-3 px-3 text-slate-200">7.5 mph / 10.1 mph</td>
-                    <td className="py-3 px-3 text-slate-300">1016.5 hPa</td>
-                    <td className="py-3 px-3 text-emerald-400 font-bold">1.8%</td>
-                    <td className="py-3 px-3"><span className="px-2 py-0.5 rounded text-[10px] font-bold badge-low">LOW</span></td>
-                    <td className="py-3 px-3 font-sans text-emerald-400">● LIVE FEED ACTIVE</td>
-                  </tr>
+                  {liveStats.stationRows.map((row) => (
+                    <tr key={row.fips} className="hover:bg-slate-800/30">
+                      <td className="py-3 px-3 font-sans font-medium text-white">{row.countyName}</td>
+                      <td className="py-3 px-3 text-sky-400">{row.stationId}</td>
+                      <td className="py-3 px-3 text-slate-200">{row.windText}</td>
+                      <td className="py-3 px-3 text-slate-300">{row.pressureText}</td>
+                      <td className={`py-3 px-3 font-bold ${
+                        row.riskBand === 'high'
+                          ? 'text-rose-400'
+                          : row.riskBand === 'watch'
+                          ? 'text-amber-400'
+                          : 'text-emerald-400'
+                      }`}>
+                        {(row.probability * 100).toFixed(1)}%
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          row.predictionStatus === 'ongoing_episode'
+                            ? 'badge-ongoing'
+                            : row.riskBand === 'high'
+                            ? 'badge-high'
+                            : row.riskBand === 'watch'
+                            ? 'badge-watch'
+                            : 'badge-low'
+                        }`}>
+                          {row.predictionStatus === 'ongoing_episode' ? 'ONGOING' : row.riskBand.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 font-sans text-emerald-400">● LIVE FEED ACTIVE</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -448,6 +461,8 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
         onClose={() => setActiveMetricModal(null)}
         fullModel={fullModel}
         stressBenchmark={stressBenchmark}
+        dataSourceMode={dataSourceMode}
+        liveStats={liveStats}
       />
     </div>
   );

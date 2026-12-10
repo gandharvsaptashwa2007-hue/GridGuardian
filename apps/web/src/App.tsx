@@ -452,6 +452,8 @@ export const App: React.FC = () => {
             stressBenchmark={stressBenchmark}
             dataSourceMode={dataSourceMode}
             onToggleMode={setDataSourceMode}
+            forecasts={forecasts}
+            counties={counties}
           />
         )}
       </main>

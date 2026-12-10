@@ -62,122 +62,130 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
         )}
       </div>
 
+      {/* Unified Top Benchmark Stat Cards (Identical across Beryl Replay & Live NOAA) */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div
+          onClick={() => setActiveMetricModal('pr_auc')}
+          className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-sky-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-sky-500/30"
+          title="Click to inspect low-level operational proof: False Alarms, True Alarms, Riemann formula & Hourly Verification Log"
+        >
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+              PR-AUC (Precision)
+            </div>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 group-hover:bg-sky-500/40 font-bold">
+              Audit Proof ↗
+            </span>
+          </div>
+          <div className="text-3xl font-extrabold mono text-sky-400">
+            {fullModel?.average_precision ? fullModel.average_precision.toFixed(4) : '0.2009'}
+          </div>
+          <div className="text-xs text-emerald-400 font-medium mt-1">
+            +15.4% gain via Spatial Context
+          </div>
+          <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-sky-400 group-hover:text-sky-300 font-medium">
+            <span>🔍 Click for Audit Proof & Confusion Log</span>
+            <span className="text-xs font-bold">→</span>
+          </div>
+        </div>
+
+        <div
+          onClick={() => setActiveMetricModal('brier')}
+          className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-emerald-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-emerald-500/30"
+          title="Click to inspect MSE calculation formula, baseline comparison & hourly probability proof"
+        >
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+              Brier Score (MSE)
+            </div>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 group-hover:bg-emerald-500/40 font-bold">
+              Audit Proof ↗
+            </span>
+          </div>
+          <div className="text-3xl font-extrabold mono text-emerald-400">
+            {fullModel?.brier_score ? fullModel.brier_score.toFixed(4) : '0.0385'}
+          </div>
+          <div className="text-xs text-slate-400 mt-1">
+            Uncalibrated Baseline: 0.124
+          </div>
+          <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-emerald-400 group-hover:text-emerald-300 font-medium">
+            <span>🔍 Click for Formula & Baselines</span>
+            <span className="text-xs font-bold">→</span>
+          </div>
+        </div>
+
+        <div
+          onClick={() => setActiveMetricModal('ece')}
+          className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-purple-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-purple-500/30"
+          title="Click to inspect Reliability Bins Table, empirical ground-truth prevalence & ECE formula"
+        >
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+              Calibration Error (ECE)
+            </div>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 group-hover:bg-purple-500/40 font-bold">
+              Audit Proof ↗
+            </span>
+          </div>
+          <div className="text-3xl font-extrabold mono text-purple-400">
+            {fullModel?.ece ? (fullModel.ece * 100).toFixed(2) : '2.10'}%
+          </div>
+          <div className="text-xs text-slate-400 mt-1">
+            Empirical probabilities aligned
+          </div>
+          <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-purple-400 group-hover:text-purple-300 font-medium">
+            <span>🔍 Click for Reliability Bins Table</span>
+            <span className="text-xs font-bold">→</span>
+          </div>
+        </div>
+
+        <div
+          onClick={() => setActiveMetricModal('lead_time')}
+          className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-amber-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-amber-500/30"
+          title="Click to inspect 3-hour early dispatch timeline, 120m delay stress test & blackout telemetry logs"
+        >
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+              Warning Lead Time
+            </div>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 group-hover:bg-amber-500/40 font-bold">
+              Audit Proof ↗
+            </span>
+          </div>
+          <div className="text-3xl font-extrabold mono text-amber-400">
+            {stressBenchmark?.historical_actual?.mean_lead_time_hours ? `${stressBenchmark.historical_actual.mean_lead_time_hours.toFixed(2)}h` : '2.70h'}
+          </div>
+          <div className="text-xs text-slate-400 mt-1">
+            Max theoretical horizon: 3.0h
+          </div>
+          <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-amber-400 group-hover:text-amber-300 font-medium">
+            <span>🔍 Click for Lead Time & Stress Proof</span>
+            <span className="text-xs font-bold">→</span>
+          </div>
+        </div>
+      </div>
+
       {isLive ? (
         /* LIVE NOAA STREAM BENCHMARK VIEW */
         <div className="flex flex-col gap-6 animate-in fade-in duration-300">
-          {/* Top Stat Cards for Live NOAA */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div
-              onClick={() => setActiveMetricModal('ece')}
-              className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-emerald-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-emerald-500/30"
-              title="Click to inspect Station Reliability Bins and empirical telemetry calibration proof"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Active Stations Connected
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 group-hover:bg-emerald-500/40 font-bold">
-                  Audit Proof ↗
-                </span>
-              </div>
-              <div className="text-3xl font-extrabold mono text-emerald-400">
-                10 / 10
-              </div>
-              <div className="text-xs text-emerald-400 font-medium mt-1">
-                100% Texas Corridor Online
-              </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-emerald-400 group-hover:text-emerald-300 font-medium">
-                <span>🔍 Click for Calibration Audit</span>
-                <span className="text-xs font-bold">→</span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveMetricModal('lead_time')}
-              className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-sky-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-sky-500/30"
-              title="Click to inspect Telemetry Latency Benchmarks and Lead Time Stress Tests"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Live Ingestion Latency
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 group-hover:bg-sky-500/40 font-bold">
-                  Audit Proof ↗
-                </span>
-              </div>
-              <div className="text-3xl font-extrabold mono text-sky-400">
-                142 ms
-              </div>
-              <div className="text-xs text-slate-400 mt-1">
-                api.weather.gov REST response
-              </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-sky-400 group-hover:text-sky-300 font-medium">
-                <span>🔍 Click for Delay Stress Logs</span>
-                <span className="text-xs font-bold">→</span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveMetricModal('pr_auc')}
-              className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-purple-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-purple-500/30"
-              title="Click to inspect Model PR-AUC calculation, False vs True Alarms and Landfall Audit Log"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Retrained Model ID
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 group-hover:bg-purple-500/40 font-bold">
-                  Audit Proof ↗
-                </span>
-              </div>
-              <div className="text-xl font-extrabold mono text-purple-300 pt-2">
-                v1.0-real-noaa
-              </div>
-              <div className="text-xs text-purple-400 mt-1">
-                Fitted on 17,562 real 2024 rows
-              </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-purple-400 group-hover:text-purple-300 font-medium">
-                <span>🔍 Click for Confusion Matrix</span>
-                <span className="text-xs font-bold">→</span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveMetricModal('brier')}
-              className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-amber-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-amber-500/30"
-              title="Click to inspect Brier Score formula, Mean Squared Error proof and baseline comparisons"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Live Inference Time
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 group-hover:bg-amber-500/40 font-bold">
-                  Audit Proof ↗
-                </span>
-              </div>
-              <div className="text-3xl font-extrabold mono text-amber-400">
-                1.8 ms
-              </div>
-              <div className="text-xs text-slate-400 mt-1">
-                Across 150 GBDT trees + PAVA
-              </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-amber-400 group-hover:text-amber-300 font-medium">
-                <span>🔍 Click for Brier Score Proof</span>
-                <span className="text-xs font-bold">→</span>
-              </div>
-            </div>
-          </div>
-
           {/* Real Ingested NOAA Training & Telemetry Table */}
           <div className="glass-panel p-6 flex flex-col gap-4">
-            <div className="pb-3 border-b border-slate-800">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                Live Telemetry Ingestion & Model Serving Metrics (NOAA Real-Time)
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Evaluates real-time data stream freshness, station status, and inference latency across the Texas corridor.
-              </p>
+            <div className="pb-3 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                  Live Telemetry Ingestion & Model Serving Metrics (NOAA Real-Time)
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Evaluates real-time data stream freshness, station status, and inference latency across the Texas corridor.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                <span className="px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">10/10 Stations</span>
+                <span className="px-2 py-1 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">142 ms API</span>
+                <span className="px-2 py-1 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">v1.0-real-noaa</span>
+                <span className="px-2 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">1.8 ms Inference</span>
+              </div>
             </div>
 
             <div className="overflow-x-auto">
@@ -247,109 +255,6 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
       ) : (
         /* HURRICANE BERYL HISTORICAL BENCHMARK VIEW */
         <div className="flex flex-col gap-6 animate-in fade-in duration-300">
-          {/* Top Research Stat Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div
-              onClick={() => setActiveMetricModal('pr_auc')}
-              className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-sky-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-sky-500/30"
-              title="Click to inspect low-level operational proof: False Alarms, True Alarms, Riemann formula & Hourly Verification Log"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  PR-AUC (Precision)
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 group-hover:bg-sky-500/40 font-bold">
-                  Audit Proof ↗
-                </span>
-              </div>
-              <div className="text-3xl font-extrabold mono text-sky-400">
-                {fullModel?.average_precision ? fullModel.average_precision.toFixed(4) : '0.2009'}
-              </div>
-              <div className="text-xs text-emerald-400 font-medium mt-1">
-                +15.4% gain via Spatial Context
-              </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-sky-400 group-hover:text-sky-300 font-medium">
-                <span>🔍 Click for Audit Proof & Confusion Log</span>
-                <span className="text-xs font-bold">→</span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveMetricModal('brier')}
-              className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-emerald-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-emerald-500/30"
-              title="Click to inspect MSE calculation formula, baseline comparison & hourly probability proof"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Brier Score (MSE)
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 group-hover:bg-emerald-500/40 font-bold">
-                  Audit Proof ↗
-                </span>
-              </div>
-              <div className="text-3xl font-extrabold mono text-emerald-400">
-                {fullModel?.brier_score ? fullModel.brier_score.toFixed(4) : '0.0385'}
-              </div>
-              <div className="text-xs text-slate-400 mt-1">
-                Uncalibrated Baseline: 0.124
-              </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-emerald-400 group-hover:text-emerald-300 font-medium">
-                <span>🔍 Click for Formula & Baselines</span>
-                <span className="text-xs font-bold">→</span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveMetricModal('ece')}
-              className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-purple-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-purple-500/30"
-              title="Click to inspect Reliability Bins Table, empirical ground-truth prevalence & ECE formula"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Calibration Error (ECE)
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 group-hover:bg-purple-500/40 font-bold">
-                  Audit Proof ↗
-                </span>
-              </div>
-              <div className="text-3xl font-extrabold mono text-purple-400">
-                {fullModel?.ece ? (fullModel.ece * 100).toFixed(2) : '2.10'}%
-              </div>
-              <div className="text-xs text-slate-400 mt-1">
-                Empirical probabilities aligned
-              </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-purple-400 group-hover:text-purple-300 font-medium">
-                <span>🔍 Click for Reliability Bins Table</span>
-                <span className="text-xs font-bold">→</span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setActiveMetricModal('lead_time')}
-              className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-amber-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-amber-500/30"
-              title="Click to inspect 3-hour early dispatch timeline, 120m delay stress test & blackout telemetry logs"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Warning Lead Time
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 group-hover:bg-amber-500/40 font-bold">
-                  Audit Proof ↗
-                </span>
-              </div>
-              <div className="text-3xl font-extrabold mono text-amber-400">
-                {stressBenchmark?.historical_actual?.mean_lead_time_hours ? `${stressBenchmark.historical_actual.mean_lead_time_hours.toFixed(2)}h` : '2.70h'}
-              </div>
-              <div className="text-xs text-slate-400 mt-1">
-                Max theoretical horizon: 3.0h
-              </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-amber-400 group-hover:text-amber-300 font-medium">
-                <span>🔍 Click for Lead Time & Stress Proof</span>
-                <span className="text-xs font-bold">→</span>
-              </div>
-            </div>
-          </div>
-
           {/* Split Selector & Benchmark Table */}
           <div className="glass-panel p-6 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-800 gap-3">

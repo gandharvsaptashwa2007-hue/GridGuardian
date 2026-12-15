@@ -80,11 +80,11 @@ export const MetricDetailModal: React.FC<MetricDetailModalProps> = ({
     : hourlyAuditLogs;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-3xl w-full max-h-[92vh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         
         {/* Modal Header */}
-        <div className="p-6 border-b border-slate-800 flex items-start justify-between gap-4 bg-slate-950/50">
+        <div className="p-4 sm:p-6 border-b border-slate-800 flex items-start justify-between gap-3 sm:gap-4 bg-slate-950/50">
           <div>
             <div className="flex items-center gap-2">
               <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border ${
@@ -122,7 +122,7 @@ export const MetricDetailModal: React.FC<MetricDetailModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto flex flex-col gap-6 text-sm text-slate-300">
+        <div className="p-4 sm:p-6 overflow-y-auto flex flex-col gap-4 sm:gap-6 text-sm text-slate-300">
 
           {/* 1. PR-AUC DETAILS */}
           {type === 'pr_auc' && (
@@ -269,8 +269,8 @@ export const MetricDetailModal: React.FC<MetricDetailModalProps> = ({
                 <h4 className="text-xs uppercase tracking-wider font-bold text-white font-mono">
                   Reliability Table by Probability Bins ({isLive ? 'Live NOAA Feed' : 'Empirical vs. Predicted'}):
                 </h4>
-                <div className="border border-slate-800 rounded-xl overflow-hidden">
-                  <table className="w-full text-left text-xs font-mono">
+                <div className="border border-slate-800 rounded-xl overflow-x-auto">
+                  <table className="w-full min-w-[500px] text-left text-xs font-mono">
                     <thead className="bg-slate-950 text-slate-400 border-b border-slate-800">
                       <tr>
                         <th className="py-2.5 px-3">Bin Range</th>
@@ -393,8 +393,8 @@ export const MetricDetailModal: React.FC<MetricDetailModalProps> = ({
               </span>
             </div>
 
-            <div className="border border-slate-800 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
-              <table className="w-full text-left text-xs font-mono">
+            <div className="border border-slate-800 rounded-xl overflow-x-auto max-h-56 overflow-y-auto">
+              <table className="w-full min-w-[620px] text-left text-xs font-mono">
                 <thead className="bg-slate-950 text-slate-400 border-b border-slate-800 sticky top-0">
                   <tr>
                     <th className="py-2 px-3">Time</th>
@@ -455,8 +455,8 @@ export const MetricDetailModal: React.FC<MetricDetailModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 border-t border-slate-800 flex items-center justify-between bg-slate-950/60">
-          <span className="text-xs text-slate-400 font-mono">
+        <div className="p-3 sm:p-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/60">
+          <span className="text-[11px] sm:text-xs text-slate-400 font-mono">
             {isLive
               ? 'Live Data Source: api.weather.gov Real-Time Observations (Texas Corridor)'
               : 'Ground-Truth Dataset: NOAA ISD 722430 & 722420 + DOE EAGLE-I Outages'}

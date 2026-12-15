@@ -42,10 +42,10 @@ export const CountyTimeline: React.FC<CountyTimelineProps> = ({
   ];
 
   return (
-    <div className="glass-panel p-5 flex flex-col gap-3" data-tour="timeline-panel">
+    <div className="glass-panel p-3.5 sm:p-5 flex flex-col gap-3" data-tour="timeline-panel">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${isLive ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-pulse'}`} />
               {isLive ? 'Real-Time Telemetry Stream & Outage Timeline' : `Lead Time Timeline: ${county.name} County`}

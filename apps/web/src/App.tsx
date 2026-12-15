@@ -361,7 +361,7 @@ export const App: React.FC = () => {
   const selectedForecast = forecasts[selectedFips] || null;
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#070b14] text-slate-100 flex flex-col font-sans">
       <Navbar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -404,7 +404,7 @@ export const App: React.FC = () => {
         />
       )}
 
-      <main className="max-w-7xl mx-auto w-full p-3 sm:p-6 flex flex-col gap-4 sm:gap-6 flex-1">
+      <main className="max-w-7xl mx-auto w-full min-w-0 p-3 sm:p-6 flex flex-col gap-4 sm:gap-6 flex-1">
         {activeTab === 'operations' ? (
           <>
             {/* Replay Control Bar */}
@@ -420,8 +420,8 @@ export const App: React.FC = () => {
             />
 
             {/* Split Grid: Interactive Map + TreeSHAP Explainability Panel */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 min-w-0">
+              <div className="lg:col-span-7 min-w-0">
                 <RiskMap
                   counties={counties}
                   forecasts={forecasts}
@@ -430,7 +430,7 @@ export const App: React.FC = () => {
                   dataSourceMode={dataSourceMode}
                 />
               </div>
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 min-w-0">
                 <ExplainabilityPanel
                   county={selectedCounty}
                   forecast={selectedForecast}

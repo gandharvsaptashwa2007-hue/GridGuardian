@@ -26,8 +26,18 @@ share/python-wheels/
 .installed.cfg
 *.egg
 
-# Virtual environments
+# Virtual environments & Environment variables / Secrets
 .env
+.env.*
+!.env.example
+apps/web/.env
+apps/web/.env.*
+!apps/web/.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
 .venv
 env/
 venv/
@@ -41,7 +51,7 @@ venv.bak/
 *.swp
 *.swo
 
-# Testing and coverage
+# Testing, logs, and coverage
 .tox/
 .nox/
 .coverage
@@ -53,6 +63,8 @@ coverage.xml
 *.py,cover
 .hypothesis/
 .pytest_cache/
+*.log
+logs/
 
 # Large datasets & raw data partitions (strictly excluded from Git)
 data/raw/
@@ -64,8 +76,9 @@ data/partitions/
 *.tar.gz
 *.zip
 *.db
+*.db-journal
 *.sqlite
-
+*.sqlite3
 
 # Trained models, artifacts, and large SHAP caches
 artifacts/models/*.ubj
@@ -74,11 +87,20 @@ artifacts/models/*.joblib
 artifacts/models/*.onnx
 artifacts/explanations/*.npz
 
-# Node / Frontend
+# Node / Frontend / Deployment
 apps/web/node_modules/
 apps/web/dist/
 apps/web/.turbo/
+apps/web/.vite/
+.vercel/
+
+# Local scratch, audio source & agent tooling artifacts
+z alarms/
+brag-output/
+.agents/
+skills-lock.json
 
 # OS-specific files
 .DS_Store
 Thumbs.db
+desktop.ini

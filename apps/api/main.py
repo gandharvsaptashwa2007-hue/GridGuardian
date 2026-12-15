@@ -16,10 +16,10 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Enable CORS for local web development
+# Enable CORS (configured via CORS_ALLOW_ORIGINS environment variable)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_allow_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

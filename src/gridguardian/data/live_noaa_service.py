@@ -4,6 +4,7 @@ Queries api.weather.gov for the 10 Texas Gulf Coast county centroids
 and produces live outage risk predictions using the retrained real model.
 """
 
+import os
 from datetime import datetime, timezone
 from typing import Dict, Any, List
 import requests
@@ -32,8 +33,10 @@ def fetch_live_noaa_predictions() -> List[Dict[str, Any]]:
     now_utc = datetime.now(timezone.utc)
     results = []
 
-    # Headers required by api.weather.gov
-    headers = {"User-Agent": "(GridGuardian Texas Pilot, contact@gridguardian.app)"}
+    # Headers & base URL required by api.weather.gov (configurable via env)
+    noaa_base_url = os.getenv("NOAA_API_BASE_URL", "https://api.weather.gov").rstrip("/")
+    noaa_user_agent = os.getenv("NOAA_USER_AGENT", "(GridGuardian Texas Pilot, contact@example.com)")
+    headers = {"User-Agent": noaa_user_agent}
 
     # Fetch live Houston reading as baseline
     live_speed_mph = 12.0
@@ -43,7 +46,7 @@ def fetch_live_noaa_predictions() -> List[Dict[str, Any]]:
 
     try:
         # NOAA Houston station point
-        resp = requests.get("https://api.weather.gov/stations/KIAH/observations/latest", headers=headers, timeout=4)
+        resp = requests.get(f"{noaa_base_url}/stations/KIAH/observations/latest", headers=headers, timeout=4)
         if resp.status_code == 200:
             data = resp.json().get("properties", {})
             speed_val = data.get("windSpeed", {}).get("value")

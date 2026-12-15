@@ -30,7 +30,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
 
   return (
     <div
-      className={`fixed top-20 right-6 z-50 max-w-md w-full animate-in slide-in-from-top-4 duration-300 rounded-xl shadow-2xl border backdrop-blur-xl p-4 flex flex-col gap-2.5 ${
+      className={`fixed top-24 sm:top-20 left-3 right-3 sm:left-auto sm:right-6 z-50 sm:max-w-md sm:w-full animate-in slide-in-from-top-4 duration-300 rounded-xl shadow-2xl border backdrop-blur-xl p-3.5 sm:p-4 flex flex-col gap-2.5 ${
         isHigh
           ? 'bg-rose-950/90 border-rose-500/80 shadow-rose-950/60 ring-2 ring-rose-500/40 text-rose-100'
           : 'bg-amber-950/90 border-amber-500/70 shadow-amber-950/50 ring-1 ring-amber-500/40 text-amber-100'

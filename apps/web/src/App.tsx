@@ -404,7 +404,7 @@ export const App: React.FC = () => {
         />
       )}
 
-      <main className="max-w-7xl mx-auto w-full p-6 flex flex-col gap-6 flex-1">
+      <main className="max-w-7xl mx-auto w-full p-3 sm:p-6 flex flex-col gap-4 sm:gap-6 flex-1">
         {activeTab === 'operations' ? (
           <>
             {/* Replay Control Bar */}
@@ -472,7 +472,7 @@ export const App: React.FC = () => {
         steps={tourSteps}
       />
 
-      <footer className="border-t border-slate-800/80 py-4 px-6 text-center text-xs text-slate-500 mono">
+      <footer className="border-t border-slate-800/80 py-3.5 px-4 sm:px-6 text-center text-[11px] sm:text-xs text-slate-500 mono">
         GridGuardian v1.0.0 — Hurricane Beryl (AL022024) Gulf Coast Pilot — ERCOT & NOAA GHCNh Integrated Telemetry
       </footer>
     </div>

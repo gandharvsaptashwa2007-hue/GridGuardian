@@ -80,7 +80,7 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
       </div>
 
       {/* Unified Top Benchmark Stat Cards (Same 4 cards, values synced per active mode) */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div
           onClick={() => setActiveMetricModal('pr_auc')}
           className="glass-panel p-5 flex flex-col gap-1 border-white/[0.08] hover:border-sky-500/60 hover:bg-slate-800/40 hover:scale-[1.01] active:scale-[0.99] cursor-pointer transition-all group relative ring-1 ring-transparent hover:ring-sky-500/30"
@@ -192,20 +192,20 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
 
       {isLive ? (
         /* LIVE NOAA STREAM BENCHMARK VIEW */
-        <div className="flex flex-col gap-6 animate-in fade-in duration-300">
+        <div className="flex flex-col gap-4 sm:gap-6 animate-in fade-in duration-300">
           {/* Real Ingested NOAA Training & Telemetry Table */}
-          <div className="glass-panel p-6 flex flex-col gap-4">
+          <div className="glass-panel p-4 sm:p-6 flex flex-col gap-4">
             <div className="pb-3 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${liveStats.totalAlerts > 0 ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-pulse'}`} />
+                <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${liveStats.totalAlerts > 0 ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-pulse'}`} />
                   Live Telemetry Ingestion & Model Serving Metrics (NOAA Real-Time)
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Synchronized directly with live Operations Map station readings across the {liveStats.totalCounties}-county Texas corridor.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono">
                 <span className="px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                   {liveStats.totalCounties}/{liveStats.totalCounties} Stations
                 </span>
@@ -215,8 +215,9 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="text-[10px] text-slate-500 font-mono sm:hidden">← Swipe horizontally to inspect all station columns →</div>
+            <div className="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+              <table className="w-full min-w-[660px] text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-800 text-slate-400 mono">
                     <th className="py-2.5 px-3">County / Target</th>
@@ -267,13 +268,13 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
         </div>
       ) : (
         /* HURRICANE BERYL HISTORICAL BENCHMARK VIEW */
-        <div className="flex flex-col gap-6 animate-in fade-in duration-300">
+        <div className="flex flex-col gap-4 sm:gap-6 animate-in fade-in duration-300">
           {/* Split Selector & Benchmark Table */}
-          <div className="glass-panel p-6 flex flex-col gap-4">
+          <div className="glass-panel p-4 sm:p-6 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-800 gap-3">
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0">
                     <line x1="18" y1="20" x2="18" y2="10"></line>
                     <line x1="12" y1="20" x2="12" y2="4"></line>
                     <line x1="6" y1="20" x2="6" y2="14"></line>
@@ -285,10 +286,10 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={() => setActiveSplit('future_test')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     activeSplit === 'future_test'
                       ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
                       : 'bg-slate-800 text-slate-400 border border-slate-700 hover:text-white'
@@ -298,7 +299,7 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveSplit('geographic_test')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     activeSplit === 'geographic_test'
                       ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
                       : 'bg-slate-800 text-slate-400 border border-slate-700 hover:text-white'
@@ -310,8 +311,9 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="text-[10px] text-slate-500 font-mono sm:hidden">← Swipe horizontally to inspect full table →</div>
+            <div className="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+              <table className="w-full min-w-[660px] text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-800 text-slate-400 mono">
                     <th className="py-2.5 px-3">Model</th>
@@ -375,7 +377,7 @@ export const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
           </div>
 
           {/* Telemetry Latency & Fault Stress Benchmark Card */}
-          <div className="glass-panel p-6 flex flex-col gap-4">
+          <div className="glass-panel p-4 sm:p-6 flex flex-col gap-4">
             <div className="pb-3 border-b border-slate-800">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

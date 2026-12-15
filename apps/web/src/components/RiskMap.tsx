@@ -199,13 +199,13 @@ export const RiskMap: React.FC<RiskMapProps> = ({
   const selectedForecast = forecasts[selectedFips];
 
   return (
-    <div className="glass-panel p-5 flex flex-col gap-3 relative" data-tour="risk-map">
+    <div className="glass-panel p-3.5 sm:p-5 flex flex-col gap-3 relative" data-tour="risk-map">
       {/* Clean Uncluttered Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-white/[0.08]">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-              <span className={`w-2.5 h-2.5 rounded-full ${isLive ? 'bg-rose-500 animate-ping' : 'bg-sky-400 animate-pulse'}`} />
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
+              <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${isLive ? 'bg-rose-500 animate-ping' : 'bg-sky-400 animate-pulse'}`} />
               Texas Gulf Coast Geographic Risk Map
             </h2>
             <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
@@ -218,13 +218,13 @@ export const RiskMap: React.FC<RiskMapProps> = ({
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
             {isLive
-              ? 'Real-time telemetry across all 10 corridor counties. Showing live station coordinates, elevation, and low baseline risk.'
-              : 'Interactive county topology. Click any county boundary to view TreeSHAP risk factors and timeline.'}
+              ? 'Real-time telemetry across all 10 corridor counties. Tap any county for coordinates and risk breakdown.'
+              : 'Interactive county topology. Tap any county boundary to view TreeSHAP risk factors and timeline.'}
           </p>
         </div>
 
-        {/* Clean Risk Legend */}
-        <div className="flex items-center gap-3 text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-white/[0.08] flex-shrink-0">
+        {/* Clean Risk Legend (Wraps cleanly on mobile) */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-white/[0.08] flex-shrink-0">
           <span className="flex items-center gap-1.5 text-slate-300">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" /> &lt;15% Low
           </span>
@@ -241,7 +241,7 @@ export const RiskMap: React.FC<RiskMapProps> = ({
       </div>
 
       {/* Clean Tactical GIS Map Canvas with Real Borders and Coastline */}
-      <div className="relative w-full flex items-center justify-center bg-gradient-to-b from-[#060b17] via-[#081022] to-[#040814] rounded-xl p-3 border border-white/[0.08] overflow-hidden shadow-inner">
+      <div className="relative w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#060b17] via-[#081022] to-[#040814] rounded-xl p-2 sm:p-3 border border-white/[0.08] overflow-hidden shadow-inner">
         <svg viewBox="0 0 740 500" className="w-full max-w-3xl h-auto select-none">
           <defs>
             {/* Ocean Depth Gradient */}
@@ -392,8 +392,8 @@ export const RiskMap: React.FC<RiskMapProps> = ({
           )}
         </svg>
 
-        {/* Floating Geographic HUD Inspector (Top Left of Map) */}
-        <div className="absolute top-4 left-4 z-10 bg-slate-950/85 backdrop-blur-md border border-white/[0.12] rounded-xl p-3 shadow-2xl max-w-xs flex flex-col gap-1.5 text-xs pointer-events-none">
+        {/* Floating Geographic HUD Inspector (Stacked cleanly below map on mobile, Top Left on sm+) */}
+        <div className="w-full mt-2 sm:mt-0 sm:w-auto sm:absolute sm:top-4 sm:left-4 z-10 bg-slate-950/90 sm:bg-slate-950/85 backdrop-blur-md border border-white/[0.12] rounded-xl p-2.5 sm:p-3 shadow-2xl sm:max-w-xs flex flex-col gap-1.5 text-xs pointer-events-none">
           <div className="flex items-center justify-between gap-3">
             <span className="font-extrabold text-white text-sm">{selectedCounty.name} County</span>
             <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-950/70 text-sky-300 border border-sky-800/40">

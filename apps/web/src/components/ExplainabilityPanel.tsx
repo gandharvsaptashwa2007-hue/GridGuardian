@@ -56,19 +56,19 @@ export const ExplainabilityPanel: React.FC<ExplainabilityPanelProps> = ({
   );
 
   return (
-    <div className="glass-panel p-5 flex flex-col gap-4" data-tour="explainability-panel">
+    <div className="glass-panel p-3.5 sm:p-5 flex flex-col gap-3.5 sm:gap-4" data-tour="explainability-panel">
       {/* Header */}
-      <div className="flex items-start justify-between border-b border-white/[0.08] pb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-extrabold text-white">{county.name} County</h2>
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 border-b border-white/[0.08] pb-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg sm:text-xl font-extrabold text-white">{county.name} County</h2>
             <span className="mono text-[11px] px-2 py-0.5 rounded bg-slate-800/80 text-slate-300 border border-slate-700">
               FIPS {county.fips}
             </span>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-400 mt-1">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-400 mt-1">
             <span>{county.customers.toLocaleString()} meters served</span>
-            <span>•</span>
+            <span className="hidden sm:inline">•</span>
             <span className="mono text-slate-300">
               Window: {forecast ? `${forecast.issue_time.slice(11, 16)} → ${forecast.valid_until.slice(11, 16)} UTC` : 'N/A'}
             </span>
@@ -76,7 +76,7 @@ export const ExplainabilityPanel: React.FC<ExplainabilityPanelProps> = ({
         </div>
 
         {/* Risk Badge */}
-        <div>
+        <div className="self-start flex-shrink-0">
           {isOngoing ? (
             <div className="px-3 py-1.5 rounded-lg badge-ongoing font-bold text-xs mono text-center">
               ONGOING BLACKOUT
@@ -165,19 +165,19 @@ export const ExplainabilityPanel: React.FC<ExplainabilityPanelProps> = ({
 
               return (
                 <div key={idx} className="p-2 rounded-lg bg-slate-900/80 border border-white/[0.05] flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-semibold border ${getGroupBadgeColor(item.feature_group)}`}>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-semibold border flex-shrink-0 ${getGroupBadgeColor(item.feature_group)}`}>
                         {getGroupLabel(item.feature_group)}
                       </span>
-                      <span className="font-medium text-slate-200 text-xs">{item.display_name}</span>
+                      <span className="font-medium text-slate-200 text-xs truncate">{item.display_name}</span>
                       {item.feature_value !== null && item.feature_value !== undefined && (
                         <span className="mono text-slate-400 text-[10px]">
                           ({item.feature_value > 0 && item.feature_group === 'neighborhood' ? `${item.feature_value} m/s` : item.feature_value})
                         </span>
                       )}
                     </div>
-                    <span className={`mono font-bold text-xs ${isPositive ? 'text-rose-400' : 'text-emerald-400'}`}>
+                    <span className={`mono font-bold text-xs flex-shrink-0 ${isPositive ? 'text-rose-400' : 'text-emerald-400'}`}>
                       {isPositive ? `+${item.attribution.toFixed(3)}` : item.attribution.toFixed(3)}
                     </span>
                   </div>

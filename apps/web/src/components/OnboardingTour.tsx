@@ -105,16 +105,26 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
 
   // Tooltip placement logic
   const preferredPlacement = step.placement || 'bottom';
-  const tooltipWidth = 360;
   const windowWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
   const windowHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const isMobile = windowWidth < 640;
+  const tooltipWidth = Math.min(360, windowWidth - 24);
 
   let tooltipStyle: React.CSSProperties = {
     position: 'fixed',
     zIndex: 9999,
   };
 
-  if (targetRect) {
+  if (isMobile) {
+    // On mobile, pin cleanly above bottom edge (or top if spotlight is near bottom)
+    tooltipStyle.left = '12px';
+    tooltipStyle.right = '12px';
+    if (targetRect && targetRect.top > windowHeight * 0.52) {
+      tooltipStyle.top = '16px';
+    } else {
+      tooltipStyle.bottom = '16px';
+    }
+  } else if (targetRect) {
     if (preferredPlacement === 'bottom' && spotlightTop + spotlightHeight + 220 < windowHeight) {
       tooltipStyle.top = `${spotlightTop + spotlightHeight + 16}px`;
       tooltipStyle.left = `${Math.min(Math.max(16, spotlightLeft + (spotlightWidth - tooltipWidth) / 2), windowWidth - tooltipWidth - 20)}px`;
@@ -189,7 +199,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
       {/* Floating Tooltip Dialog Box */}
       <div
         style={tooltipStyle}
-        className="w-[360px] bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl p-5 text-slate-100 flex flex-col gap-3.5 transition-all duration-300 ease-out animate-in fade-in zoom-in-95"
+        className="w-[calc(100vw-24px)] sm:w-[360px] bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl p-4 sm:p-5 text-slate-100 flex flex-col gap-3 sm:gap-3.5 transition-all duration-300 ease-out animate-in fade-in zoom-in-95"
       >
         {/* Header: Step counter & close button */}
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5">

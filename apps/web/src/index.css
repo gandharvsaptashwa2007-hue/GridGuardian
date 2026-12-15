@@ -43,6 +43,13 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+select,
+a {
+  touch-action: manipulation;
 }
 
 .mono {

@@ -39,7 +39,7 @@ flowchart LR
 | **Member 1** | Data & Geospatial Engineering | `src/gridguardian/data/`, `src/gridguardian/features/`, `contracts/` |
 | **Member 2** | ML, Calibration & Explainability | `src/gridguardian/ml/`, `src/gridguardian/evaluation/probability.py`, `artifacts/` |
 | **Member 3** | Backend, MLOps & Historical Replay | `apps/api/`, `src/gridguardian/replay/`, `src/gridguardian/evaluation/events.py` |
-| **Member 4** | Frontend & Research Visualization | `apps/web/`, `docs/member_4/` |
+| **Member 4** | Frontend & Research Visualization | `apps/web/` |
 
 ---
 
@@ -85,17 +85,3 @@ npm run dev
 python -m pytest tests/ -v
 ```
 *(All 31 integration and unit tests passing).*
-
----
-
-## 📚 Master Documentation & Defense Guides
-
-- **Academic Paper Draft:** [`docs/research_paper_draft.md`](docs/research_paper_draft.md)
-- **Master Viva Defense Q&A Guide:** [`docs/viva_defense_guide.md`](docs/viva_defense_guide.md)
-- **Data Card & Provenance:** [`docs/data_card.md`](docs/data_card.md)
-- **Model Card & Evaluation:** [`docs/model_card.md`](docs/model_card.md)
-- **Member Handoff Reports:**
-  - Member 1: [`docs/member_1/handoff.md`](docs/member_1/handoff.md)
-  - Member 2: [`docs/member_2/handoff.md`](docs/member_2/handoff.md)
-  - Member 3: [`docs/member_3/handoff.md`](docs/member_3/handoff.md)
-  - Member 4: [`docs/member_4/handoff.md`](docs/member_4/handoff.md)

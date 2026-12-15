@@ -94,11 +94,12 @@ apps/web/.turbo/
 apps/web/.vite/
 .vercel/
 
-# Local scratch, audio source & agent tooling artifacts
+# Local scratch, audio source, internal docs & agent tooling artifacts
 z alarms/
 brag-output/
 .agents/
 skills-lock.json
+docs/
 
 # OS-specific files
 .DS_Store
